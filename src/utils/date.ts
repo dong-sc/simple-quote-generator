@@ -36,3 +36,10 @@ export function rocDate(iso: string, long = false): string {
   const s = `${y - 1911} 年 ${m} 月 ${d} 日`;
   return long ? `中華民國 ${s}` : s;
 }
+
+/** 清單用的民國短日期，例如「115/12/2」（docs/casework-design.md §7.1）。 */
+export function rocShortDate(iso: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
+  const [y, m, d] = iso.split('-').map(Number);
+  return `${y - 1911}/${m}/${d}`;
+}

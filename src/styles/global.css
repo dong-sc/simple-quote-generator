@@ -1,6 +1,6 @@
 /* Casework 系列設計 token（docs/casework-design.md §1）。只改 --tool 與 --tool-soft。 */
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
   /* 每個工具只改這兩行 */
   --tool: #856536;
   --tool-soft: #f3ede1;
@@ -15,6 +15,7 @@
   --soft: #f0f0e8;
   --primary: #23261f;
   --primary-hover: #10120e;
+  --on-primary: #ffffff;
   --focus: #9a9c8a;
   --warn-bg: #f7f2e2;
   --warn-line: #e2d6ad;
@@ -37,6 +38,32 @@
 }
 @media (max-width: 760px) {
   :root { --gutter: 16px; }
+}
+
+/* 深色模式依系統設定自動切換（§8）。列印、預覽紙張、品牌列不變。 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #e7e7e1;
+    --muted: #a5a79d;
+    --faint: #7f8178;
+    --line: #33352f;
+    --line-strong: #4a4c45;
+    --paper: #151613;
+    --surface: #1d1f1b;
+    --soft: #262823;
+    --primary: #ecece6;
+    --primary-hover: #ffffff;
+    --on-primary: #151613;
+    --focus: #8c8e7f;
+    --warn-bg: #29251a;
+    --warn-line: #4b4227;
+    --warn-ink: #e1c98d;
+    --bad: #e2917f;
+    --ok: #9fc28c;
+    /* 識別色提亮，各工具只改這兩行 */
+    --tool: #c9a46a;
+    --tool-soft: #2a241b;
+  }
 }
 
 /* 列印文件用色（只用在 A4 文件，不用在介面；§6） */
@@ -194,7 +221,7 @@ a {
 .button.primary {
   border-color: var(--primary);
   background: var(--primary);
-  color: #ffffff;
+  color: var(--on-primary);
 }
 
 .button.primary:hover {
@@ -352,23 +379,222 @@ a {
   color: var(--warn-ink);
 }
 
-/* ---- 版面 ---- */
+/* ---- 版面：清單｜編輯區｜即時預覽（§7.1） ---- */
 .workspace {
   display: grid;
-  grid-template-columns: minmax(400px, 0.9fr) minmax(480px, 1.1fr);
+  grid-template-columns: 200px minmax(0, 1fr) minmax(0, 46%);
+  grid-template-areas:
+    'bar bar bar'
+    'list form preview';
   align-items: start;
-  gap: 20px;
+  gap: 16px;
+}
+
+.workspace[data-empty] {
+  grid-template-columns: 200px minmax(0, 1fr);
+  grid-template-areas:
+    'bar bar'
+    'list form';
 }
 
 .form-pane,
-.preview-pane {
+.preview-pane,
+.cw-list {
   min-width: 0;
 }
 
 .form-pane {
   display: flex;
+  grid-area: form;
   flex-direction: column;
   gap: 16px;
+}
+
+/* ---- 文件清單 ---- */
+.cw-list {
+  position: sticky;
+  top: 84px;
+  grid-area: list;
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+  padding: 12px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+
+.cw-list h2 {
+  margin: 0 0 8px;
+  padding: 0 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cw-list ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cw-list-item {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+}
+
+.cw-list-item:hover {
+  background: var(--soft);
+}
+
+.cw-list-item[aria-pressed='true'] {
+  border-color: var(--line-strong);
+  background: var(--soft);
+}
+
+.cw-list-item:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.cw-list-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cw-list-status.is-sent {
+  color: var(--ok);
+}
+
+.cw-list-name {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cw-list-amount {
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cw-list-empty {
+  margin: 0;
+  padding: 0 6px 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ---- 編輯區標題、鎖定、空狀態 ---- */
+.cw-editor-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 14px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+
+.cw-editor-heading {
+  min-width: 0;
+}
+
+.cw-editor-kicker {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cw-editor-head h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.cw-editor-head h2:focus {
+  outline: none;
+}
+
+.cw-editor-head h2:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.cw-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cw-editor-note {
+  flex-basis: 100%;
+}
+
+.cw-fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.cw-empty {
+  padding: 48px 24px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  text-align: center;
+}
+
+.cw-empty h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.cw-empty p {
+  margin: 8px 0 18px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.cw-note p {
+  margin: 0;
+}
+
+.cw-note-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
 }
 
 /* ---- 工具列（§2.5） ---- */
@@ -377,7 +603,7 @@ a {
   top: 0;
   z-index: 5;
   display: flex;
-  grid-column: 1 / -1;
+  grid-area: bar;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
@@ -395,9 +621,14 @@ a {
 }
 
 .cw-toolbar-status {
+  flex: 1 1 160px;
   min-height: 20px;
   color: var(--ok);
   font-size: 13px;
+}
+
+.cw-toolbar-status.is-error {
+  color: var(--bad);
 }
 
 /* ---- Panel ---- */
@@ -504,6 +735,20 @@ select {
 textarea {
   resize: vertical;
   padding: 9px 10px;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--faint);
+}
+
+input:disabled,
+select:disabled,
+textarea:disabled {
+  background: var(--soft);
+  color: var(--muted);
+  cursor: not-allowed;
+  opacity: 1;
 }
 
 input:focus-visible,
@@ -655,8 +900,9 @@ input[type='file'] {
   overflow: hidden;
   border: 1px dashed var(--line-strong);
   border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--faint);
+  /* 圖片預覽框維持白底，透明 PNG 在深色模式下才看得見（§8）。 */
+  background: #ffffff;
+  color: #8f9186;
   font-size: 13px;
 }
 
@@ -737,10 +983,24 @@ input[type='file'] {
   font-weight: 700;
 }
 
-/* ---- 預覽 ---- */
+/* ---- 即時預覽（§7.5）：與列印同一份文件，縮放成欄寬 ---- */
 .preview-pane {
   position: sticky;
   top: 84px;
+  grid-area: preview;
+}
+
+.cw-preview-frame {
+  overflow: hidden;
+}
+
+.cw-preview-frame.is-scaled .cw-preview-page {
+  width: 210mm;
+  transform-origin: top left;
+}
+
+.cw-preview-frame.is-scaled .doc-sheet {
+  max-width: none;
 }
 
 .preview-table-wrap {
@@ -1248,10 +1508,15 @@ input[type='file'] {
   font-size: 12px;
 }
 
-/* ---- 斷點：1020px 並排改窄、760px 單欄 ---- */
-@media screen and (max-width: 1020px) {
-  .workspace {
-    grid-template-columns: 1fr;
+/* ---- 斷點：1180px 預覽移到編輯區下方、760px 單欄 ---- */
+@media screen and (max-width: 1180px) {
+  .workspace,
+  .workspace[data-empty] {
+    grid-template-columns: 200px minmax(0, 1fr);
+    grid-template-areas:
+      'bar bar'
+      'list form'
+      'list preview';
   }
 
   .preview-pane {
@@ -1307,24 +1572,70 @@ input[type='file'] {
     min-height: 20px;
   }
 
-  /* 手機：先填表，工具列放到表單之後、預覽之前。只調順序，不動 DOM。 */
-  .form-pane {
-    order: 1;
+  /* 手機：清單變成橫向捲動列放在最上面；先填表，工具列放在表單之後、預覽之前。 */
+  .workspace,
+  .workspace[data-empty] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'list'
+      'form'
+      'bar'
+      'preview';
+  }
+
+  .cw-list {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    padding: 10px 0 10px 10px;
+  }
+
+  .cw-list ul {
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 0 10px 2px 0;
+    scroll-snap-type: x proximity;
+  }
+
+  .cw-list li {
+    flex: 0 0 168px;
+    scroll-snap-align: start;
+  }
+
+  .cw-list-item {
+    height: 100%;
+    border-color: var(--line);
+  }
+
+  .cw-editor-head {
+    padding: 12px 16px;
+  }
+
+  .cw-empty {
+    padding: 32px 16px;
   }
 
   .cw-toolbar {
     position: static;
-    order: 2;
     align-items: stretch;
     flex-direction: column;
   }
 
-  .preview-pane {
-    order: 3;
+  .cw-toolbar-status {
+    flex: none;
+  }
+
+  .cw-toolbar-status:empty {
+    min-height: 0;
   }
 
   .cw-toolbar-group {
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cw-toolbar-group.is-output {
+    order: -1;
   }
 
   .cw-toolbar-group .button {
@@ -1332,6 +1643,7 @@ input[type='file'] {
   }
 
   .cw-toolbar-group .primary {
+    grid-column: 1 / -1;
     order: -1;
   }
 

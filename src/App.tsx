@@ -2,23 +2,24 @@ import { useEffect, useMemo, useState } from 'react';
 import { ActionBar } from './components/ActionBar';
 import { AuthorPromoSection } from './components/AuthorPromoSection';
 import { CaseworkBar } from './components/CaseworkBar';
+import { DocumentEditorHead } from './components/DocumentEditorHead';
+import { DocumentEmptyState } from './components/DocumentEmptyState';
+import { DocumentList } from './components/DocumentList';
 import { DongToolsBar } from './components/DongToolsBar';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { PrivacyNote } from './components/PrivacyNote';
 import { QuoteForm } from './components/QuoteForm';
 import { QuotePreview } from './components/QuotePreview';
+import { StorageNote } from './components/StorageNote';
 import { SupportSection } from './components/SupportSection';
 import { ToolGuide } from './components/ToolGuide';
+import { useDocumentStore } from './hooks/useDocumentStore';
 import { calculateTotals } from './utils/calculation';
-import { exportQuoteExcel } from './utils/exportQuoteExcel';
-import { clearQuoteData, loadQuoteData, saveQuoteData } from './utils/storage';
-import { generateQuotePlainText } from './utils/quoteText';
 import { showCaseworkNext } from './utils/casework';
-import type { QuoteData } from './types/quote';
-
-const clearConfirmMessage =
-  '要清除這個瀏覽器裡保存的報價單資料嗎？\n\n目前填寫的內容、Logo 與簽名檔都會刪除，並恢復成預設內容；清除後無法復原。\n不會影響 Dong Tools 其他工具的資料。';
+import { exportQuoteExcel } from './utils/exportQuoteExcel';
+import { generateQuotePlainText } from './utils/quoteText';
+import { documentAdapter } from './utils/storage';
 
 function getPrintableTitle(title: string): string {
   const normalizedTitle = title.trim() || '報價單';
@@ -28,56 +29,41 @@ function getPrintableTitle(title: string): string {
 }
 
 export default function App() {
-  const [quoteData, setQuoteData] = useState<QuoteData>(() => loadQuoteData());
-  const [statusMessage, setStatusMessage] = useState('');
-  const [draftSaved, setDraftSaved] = useState(true);
-  // 建置時預先輸出的靜態表單在讀回本機草稿前不能操作。
+  const documents = useDocumentStore();
+  const { active, noun, showStatus } = documents;
+  // 建置時預先輸出的靜態表單在讀回本機紀錄前不能操作。
   const [ready, setReady] = useState(false);
-  const totals = useMemo(() => calculateTotals(quoteData), [quoteData]);
+  const totals = useMemo(() => (active ? calculateTotals(active) : null), [active]);
 
   useEffect(() => {
     setReady(true);
   }, []);
 
-  useEffect(() => {
-    setDraftSaved(saveQuoteData(quoteData));
-  }, [quoteData]);
-
-  function showStatus(message: string) {
-    setStatusMessage(message);
-    window.setTimeout(() => setStatusMessage(''), 2200);
-  }
-
-  function handleClearStorage() {
-    if (!window.confirm(clearConfirmMessage)) {
-      return;
-    }
-    setQuoteData(clearQuoteData());
-    showStatus('已清除本機紀錄');
-  }
-
   async function handleCopyText() {
+    if (!active || !totals) return;
     try {
-      await navigator.clipboard.writeText(generateQuotePlainText(quoteData, totals));
+      await navigator.clipboard.writeText(generateQuotePlainText(active, totals));
       showStatus('已複製文字版報價內容');
     } catch {
-      showStatus('無法複製，請改用列印／另存 PDF');
+      showStatus('無法複製，請改用列印／另存 PDF', 'error');
     }
   }
 
   async function handleExportExcel() {
+    if (!active || !totals) return;
     try {
-      await exportQuoteExcel(quoteData, totals);
+      await exportQuoteExcel(active, totals);
       showStatus('已匯出 Excel 資料表');
     } catch {
-      showStatus('匯出 Excel 失敗，請稍後再試');
+      showStatus('匯出 Excel 失敗，請稍後再試', 'error');
     }
   }
 
   function handlePrint() {
+    if (!active) return;
     const originalTitle = document.title;
 
-    document.title = getPrintableTitle(quoteData.title);
+    document.title = getPrintableTitle(active.title);
 
     const restoreTitle = () => {
       document.title = originalTitle;
@@ -97,30 +83,76 @@ export default function App() {
       <Header />
       <main className="app-shell cw-shell">
         <PrivacyNote />
-        <section className="workspace" aria-label="報價單製作工作區" inert={!ready}>
+        <section
+          className="workspace"
+          aria-label="報價單製作工作區"
+          inert={!ready}
+          data-empty={active ? undefined : ''}
+        >
           <ActionBar
-            statusMessage={statusMessage}
+            noun={noun}
+            hasDocument={Boolean(active)}
+            hasAnyDocument={documents.store.documents.length > 0}
+            status={documents.status}
+            onNew={documents.newDocument}
+            onDuplicate={documents.duplicateActive}
+            onExportBackup={documents.exportBackup}
+            onImportBackup={(file) => void documents.importBackup(file)}
             onCopyText={handleCopyText}
             onExportExcel={handleExportExcel}
             onPrint={handlePrint}
           />
+          <DocumentList
+            noun={noun}
+            counterpartyFallback={documentAdapter.counterpartyFallback}
+            documents={documents.summaries}
+            activeId={documents.store.activeId}
+            onSelect={documents.selectDocument}
+          />
           <div className="form-pane">
-            {!draftSaved && (
-              <p className="cw-note" role="alert">
-                <b>這次的修改沒有保存。</b>
-                草稿未能讀取或儲存，或已在其他分頁變更；此頁不會覆寫原有儲存內容。目前仍可編輯與輸出，但關閉頁面後本次變更可能遺失，請先列印或複製文字版。若要捨棄原草稿並重新保存，請按頁尾的「清除此工具的本機紀錄」。
-              </p>
+            <StorageNote
+              noun={noun}
+              saveState={documents.saveState}
+              loadStatus={documents.loadStatus}
+              onReload={documents.reloadFromStorage}
+              onDownloadRaw={documents.downloadRawRecord}
+            />
+            {active && totals ? (
+              <>
+                <DocumentEditorHead
+                  noun={noun}
+                  title={
+                    documentAdapter.counterpartyOf(active) || documentAdapter.counterpartyFallback
+                  }
+                  date={documentAdapter.dateOf(active)}
+                  sent={active.sent}
+                  onToggleSent={documents.toggleSent}
+                  onDelete={documents.deleteActive}
+                />
+                <QuoteForm
+                  key={active.id}
+                  data={active}
+                  onChange={documents.updateDocument}
+                  totals={totals}
+                  disabled={active.sent}
+                />
+              </>
+            ) : (
+              <DocumentEmptyState
+                noun={noun}
+                ownParty={documentAdapter.ownParty}
+                onCreate={documents.newDocument}
+              />
             )}
-            <QuoteForm data={quoteData} onChange={setQuoteData} totals={totals} />
           </div>
-          <QuotePreview data={quoteData} totals={totals} />
+          {active && totals ? <QuotePreview data={active} totals={totals} /> : null}
         </section>
         <div data-casework-next />
         <ToolGuide />
         <SupportSection />
         <AuthorPromoSection />
       </main>
-      <Footer saved={draftSaved} onClearStorage={handleClearStorage} />
+      <Footer saved={documents.saveState === 'saved'} onClearStorage={documents.clearAll} />
     </>
   );
 }

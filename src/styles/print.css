@@ -33,6 +33,7 @@
   .cw-privacy,
   .cw-toolbar,
   .cw-footer,
+  .cw-list,
   .form-pane,
   .tool-guide-content,
   .support-section,
@@ -54,6 +55,15 @@
   .preview-pane {
     position: static;
     display: block !important;
+  }
+
+  /* 畫面上的縮放只給預覽用，列印時回到原尺寸。 */
+  .cw-preview-frame,
+  .cw-preview-page {
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+    transform: none !important;
   }
 
   .doc-sheet {
