@@ -771,6 +771,7 @@ input[type='file'] {
 
 .doc-head {
   position: relative;
+  container-type: inline-size;
   min-height: 15mm;
   padding-bottom: 3.5mm;
   border-bottom: 1mm double var(--doc-ink);
@@ -781,7 +782,9 @@ input[type='file'] {
   padding: 0 30mm;
   color: var(--doc-ink);
   font-family: var(--doc-serif);
-  font-size: 25pt;
+  /* 預覽欄較窄時跟著縮小、不換行；A4 列印時仍為 25pt。 */
+  font-size: min(25pt, calc((100cqi - 60mm) / 9.5));
+  white-space: nowrap;
   font-weight: 700;
   letter-spacing: 0.3em;
   text-indent: 0.3em;
