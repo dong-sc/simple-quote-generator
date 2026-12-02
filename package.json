@@ -1,5 +1,6 @@
 {
   "name": "simple-quote-generator",
+  "license": "UNLICENSED",
   "private": false,
   "version": "0.1.0",
   "type": "module",

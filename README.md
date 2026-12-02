@@ -104,9 +104,9 @@ Vercel 可直接匯入此 repository 並使用預設 Vite 設定部署。
 base: "/"
 ```
 
-## 開源授權
+## 授權
 
-本專案採用 MIT License。
+© 2026 Dong Lin Photo，保留所有權利。原始碼公開僅供閱覽，未經書面同意不得複製、修改、散布或商用。詳見 [LICENSE](LICENSE)。
 
 ## 支持專案
 
