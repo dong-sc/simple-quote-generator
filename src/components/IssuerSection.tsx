@@ -145,7 +145,7 @@ export function IssuerSection({ data, onChange }: IssuerSectionProps) {
                 )}
               </div>
               <button
-                className="text-button danger"
+                className="button quiet danger small"
                 type="button"
                 disabled={!data.issuerLogoImage}
                 onClick={() => update('issuerLogoImage', '')}
@@ -172,7 +172,7 @@ export function IssuerSection({ data, onChange }: IssuerSectionProps) {
                 )}
               </div>
               <button
-                className="text-button danger"
+                className="button quiet danger small"
                 type="button"
                 disabled={!data.issuerSignatureImage}
                 onClick={() => update('issuerSignatureImage', '')}

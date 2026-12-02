@@ -22,8 +22,17 @@ export function QuoteItemsEditor({ data, onChange }: QuoteItemsEditorProps) {
     onChange({ ...data, items: [...data.items, createEmptyItem()] });
   }
 
-  function removeItem(id: string) {
-    const nextItems = data.items.filter((item) => item.id !== id);
+  function removeItem(target: QuoteItem, index: number) {
+    const hasContent =
+      target.category.trim() ||
+      target.name.trim() ||
+      target.description.trim() ||
+      Number(target.unitPrice) > 0;
+    const label = target.name.trim() || `品項 ${index + 1}`;
+    if (hasContent && !window.confirm(`刪除「${label}」？這一列的內容會清掉，無法復原。`)) {
+      return;
+    }
+    const nextItems = data.items.filter((item) => item.id !== target.id);
     onChange({ ...data, items: nextItems.length > 0 ? nextItems : [createEmptyItem()] });
   }
 
@@ -41,9 +50,9 @@ export function QuoteItemsEditor({ data, onChange }: QuoteItemsEditorProps) {
             <div className="item-card-header">
               <strong>品項 {index + 1}</strong>
               <button
-                className="text-button danger"
+                className="button quiet danger small"
                 type="button"
-                onClick={() => removeItem(item.id)}
+                onClick={() => removeItem(item, index)}
               >
                 刪除
               </button>

@@ -24,3 +24,15 @@ export function addDays(dateString: string, days: unknown): string {
 
   return `${year}-${month}-${day}`;
 }
+
+/**
+ * 民國日期（docs/casework-design.md §6）。
+ * 表頭等小欄位用短式「115 年 12 月 2 日」；本文與簽章日期用長式「中華民國 115 年 12 月 2 日」。
+ * 不是 YYYY-MM-DD 的值（例如空白）回傳空字串。
+ */
+export function rocDate(iso: string, long = false): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
+  const [y, m, d] = iso.split('-').map(Number);
+  const s = `${y - 1911} 年 ${m} 月 ${d} 日`;
+  return long ? `中華民國 ${s}` : s;
+}

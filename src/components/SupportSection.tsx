@@ -49,17 +49,18 @@ export function SupportSection() {
         {supportUrl ? (
           <a className="boba-button" href={supportUrl} rel="noreferrer" target="_blank">
             <img src={bobaSponsorIconUrl} alt="" aria-hidden="true" />
-            <span>Give me a Boba!</span>
+            <span>Give me a Boba</span>
+            <span className="sr-only">（另開新分頁）</span>
           </a>
         ) : (
-          <button className="button primary" type="button" disabled>
+          <button className="button" type="button" disabled>
             支持連結準備中
           </button>
         )}
         <button className="button" type="button" onClick={handleShare}>
           分享這個工具
         </button>
-        <button className="button secondary" type="button" onClick={handleCopyLink}>
+        <button className="button" type="button" onClick={handleCopyLink}>
           複製分享連結
         </button>
         <span className="support-message" role="status" aria-live="polite">
