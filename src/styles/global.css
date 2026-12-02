@@ -1323,6 +1323,10 @@ input[type='file'] {
     width: 100%;
   }
 
+  .cw-toolbar-group .primary {
+    order: -1;
+  }
+
   .two-columns,
   .item-grid {
     grid-template-columns: 1fr;
