@@ -18,6 +18,7 @@ export function Footer({ saved, onClearStorage }: FooterProps) {
         </button>
       </div>
       <VisitorCounter />
+      <p className="cw-copy">© 2026 Dong Lin Photo · 保留所有權利</p>
     </footer>
   );
 }

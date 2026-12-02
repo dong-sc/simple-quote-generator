@@ -1237,6 +1237,11 @@ input[type='file'] {
   color: var(--bad);
 }
 
+.cw-footer .cw-copy {
+  color: var(--faint);
+  font-size: 12px;
+}
+
 .cw-footer .visitor-counter {
   margin-top: 10px;
   color: var(--faint);
