@@ -1,36 +1,30 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 
 interface CollapsibleFieldGroupProps {
   title: string;
   children: ReactNode;
 }
 
+// 用 details／summary：summary 不是表單控制項，文件鎖定（fieldset disabled）時仍可展開查看。
 export function CollapsibleFieldGroup({
   title,
   children,
 }: CollapsibleFieldGroupProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const contentId = useId();
 
   return (
-    <div className="collapsible-field-group span-two">
-      <button
-        className="collapsible-field-toggle"
-        type="button"
-        aria-expanded={isOpen}
-        aria-controls={contentId}
-        onClick={() => setIsOpen((current) => !current)}
-      >
+    <details
+      className="collapsible-field-group span-two"
+      open={isOpen}
+      onToggle={(event) => setIsOpen(event.currentTarget.open)}
+    >
+      <summary className="collapsible-field-toggle">
         <span className="collapsible-field-icon" aria-hidden="true">
           {isOpen ? '⌃' : '⌄'}
         </span>
         <span>{title}</span>
-      </button>
-      {isOpen ? (
-        <div id={contentId} className="collapsible-field-content">
-          {children}
-        </div>
-      ) : null}
-    </div>
+      </summary>
+      <div className="collapsible-field-content">{children}</div>
+    </details>
   );
 }

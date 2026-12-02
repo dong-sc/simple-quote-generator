@@ -815,6 +815,15 @@ input[type='file'] {
 }
 
 .collapsible-field-toggle {
+  list-style: none;
+  cursor: pointer;
+}
+
+.collapsible-field-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.collapsible-field-toggle {
   display: flex;
   align-items: center;
   width: 100%;
