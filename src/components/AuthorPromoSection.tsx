@@ -21,12 +21,13 @@ export function AuthorPromoSection() {
 
         <div className="author-promo-actions">
           <a
-            className="author-promo-button"
+            className="button"
             href="https://donglinphoto.com/"
             target="_blank"
             rel="noopener noreferrer"
           >
             看作品與合作方式
+            <span className="sr-only">（另開新分頁）</span>
           </a>
 
           <p className="author-promo-note">

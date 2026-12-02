@@ -1,5 +1,5 @@
 import type { QuoteData, Totals } from '../types/quote';
-import { addDays } from './date';
+import { addDays, rocDate } from './date';
 import { calculateItemSubtotal } from './calculation';
 import { clampNonNegative, formatCurrency } from './currency';
 import {
@@ -85,8 +85,8 @@ export function generateQuotePlainText(data: QuoteData, totals: Totals): string 
     ...optionalLine('地址', data.clientAddress),
     ...optionalLine('網站', data.clientWebsite),
     '',
-    `報價日期：${data.issueDate}`,
-    `有效期限：${data.validUntilDays} 天（至 ${validUntil}）`,
+    `報價日期：${rocDate(data.issueDate) || data.issueDate}`,
+    `有效期限：${data.validUntilDays} 天（至 ${rocDate(validUntil) || validUntil}）`,
     '',
     '報價項目',
     ...itemLines,

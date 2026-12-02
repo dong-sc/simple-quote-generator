@@ -1,40 +1,46 @@
+/* 列印只輸出 A4 文件本身（docs/casework-design.md §6）。
+   頁面邊界交給 .doc-sheet 的內距，@page 不另留白。 */
 @page {
-  size: A4;
-  margin: 10mm 11mm 13mm;
+  size: A4 portrait;
+  margin: 0;
 }
 
 @media print {
   :root,
+  html,
   body {
     background: #ffffff;
-    font-size: 9.5pt;
+  }
+
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   body * {
     visibility: hidden !important;
   }
 
-  .preview-pane,
-  .preview-pane *,
-  .quote-preview,
-  .quote-preview * {
+  .doc-sheet,
+  .doc-sheet * {
     visibility: visible !important;
   }
 
   [data-casework-bar],
   [data-casework-next],
   .dong-tools-bar,
-  .site-header,
+  .cw-hero,
+  .cw-privacy,
+  .cw-toolbar,
+  .cw-footer,
   .form-pane,
-  .action-bar,
+  .tool-guide-content,
   .support-section,
-  .author-promo-section,
-  .visitor-counter,
-  .tool-links-section,
-  .header-tool-shortcuts {
+  .author-promo-section {
     display: none !important;
   }
 
+  .cw-shell,
   .app-shell {
     max-width: none;
     margin: 0;
@@ -50,151 +56,25 @@
     display: block !important;
   }
 
-  .quote-preview {
-    width: 100%;
-    min-height: 0;
-    padding: 0;
+  .doc-sheet {
+    width: 210mm;
+    max-width: none;
+    min-height: 296mm;
+    margin: 0;
+    padding: 20mm 18mm 14mm;
     border: 0;
-    border-radius: 0;
-    box-shadow: none;
-    color: #222222;
-    overflow: visible;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
 
-  .preview-header,
-  .preview-party-grid,
-  .preview-totals,
-  .preview-supplements,
-  .preview-signatures {
-    break-inside: avoid;
-    page-break-inside: avoid;
+  .doc-head h2 {
+    padding: 0 30mm;
+    font-size: 25pt;
   }
 
-  .preview-header {
-    gap: 12mm;
-    align-items: flex-start;
-    padding-bottom: 4mm;
-    border-bottom-width: 1.5pt;
-  }
-
-  .preview-header-side {
-    gap: 2mm;
-  }
-
-  .preview-party-grid {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr !important;
-    gap: 12mm;
-    margin-top: 6mm;
-  }
-
-  .preview-party p,
-  .preview-meta p {
-    margin-top: 2mm;
-  }
-
-  .preview-logo-box {
-    width: 32mm;
-    height: 12mm;
-  }
-
-  .preview-block {
-    margin-top: 6mm;
-  }
-
-  .preview-supplements {
-    margin-top: 6mm;
-    padding-top: 4mm;
-    border-top: 1px solid #d6d6d6;
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-
-  .preview-supplements .preview-block {
-    margin-top: 3.5mm;
-  }
-
-  .preview-signatures {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr !important;
-    gap: 12mm;
-    margin-top: 7mm;
-    padding-top: 5mm;
-  }
-
-  .preview-signature-box {
-    height: 22mm;
-  }
-
-  .preview-signature-card h3 {
-    margin-bottom: 2.5mm;
-    font-size: 10pt;
-  }
-
-  .preview-signature-card p {
-    margin-top: 2.5mm;
-    padding-top: 2mm;
-  }
-
-  .preview-table {
-    break-inside: auto;
-    font-size: 8.7pt;
-  }
-
-  .preview-table tr {
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-
-  .preview-table th,
-  .preview-table td {
-    border-color: #b8b8b8;
-    padding: 2.4mm 2mm;
-  }
-
-  .preview-header h2 {
-    font-size: 20pt;
-  }
-
-  .preview-party h3,
-  .preview-block h3,
-  .preview-block h4,
-  .preview-supplements > h3 {
-    font-size: 10pt;
-    margin-bottom: 2.5mm;
-  }
-
-  .preview-party strong {
-    margin-bottom: 2mm;
-    font-size: 10pt;
-  }
-
-  .preview-meta {
-    min-width: 44mm;
-    font-size: 8.8pt;
-  }
-
-  .preview-label {
-    margin-bottom: 2mm;
-    font-size: 7.5pt;
-  }
-
-  .preview-totals {
-    max-width: 76mm;
-    gap: 1.8mm;
-    margin-top: 4mm;
-    padding-top: 3mm;
-    font-size: 9pt;
-  }
-
-  .preview-total-main,
-  .preview-total-estimate {
-    margin-top: 1.5mm;
-    padding-top: 2.2mm;
-    font-size: 10pt;
-  }
-
-  .multiline {
-    line-height: 1.5;
+  .doc-no,
+  .doc-logo {
+    position: absolute;
+    margin: 0;
   }
 }
