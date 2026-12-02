@@ -1,4 +1,5 @@
 import type { QuoteData, Totals } from '../types/quote';
+import { PreviewScaler } from './PreviewScaler';
 import { calculateItemSubtotal } from '../utils/calculation';
 import { clampNonNegative, formatCurrency } from '../utils/currency';
 import { addDays, rocDate } from '../utils/date';
@@ -80,197 +81,199 @@ export function QuotePreview({ data, totals }: QuotePreviewProps) {
   const validDays = clampNonNegative(data.validUntilDays);
 
   return (
-    <aside className="preview-pane" aria-label="報價單預覽">
-      <article className="quote-preview doc-sheet">
-        <div className="doc-body">
-          <header className="doc-head">
-            {data.issuerLogoImage ? (
-              <div className="doc-logo">
-                <img src={data.issuerLogoImage} alt="報價方 Logo" />
-              </div>
-            ) : null}
-            <h2 className={[...title].length <= 2 ? 'is-short' : undefined}>{title}</h2>
-            {data.quoteNumber.trim() ? (
-              <p className="doc-no">編號 {data.quoteNumber.trim()}</p>
-            ) : null}
-          </header>
+    <aside className="preview-pane cw-preview" aria-label="報價單預覽">
+      <PreviewScaler>
+        <article className="quote-preview doc-sheet">
+          <div className="doc-body">
+            <header className="doc-head">
+              {data.issuerLogoImage ? (
+                <div className="doc-logo">
+                  <img src={data.issuerLogoImage} alt="報價方 Logo" />
+                </div>
+              ) : null}
+              <h2 className={[...title].length <= 2 ? 'is-short' : undefined}>{title}</h2>
+              {data.quoteNumber.trim() ? (
+                <p className="doc-no">編號 {data.quoteNumber.trim()}</p>
+              ) : null}
+            </header>
 
-          <dl className="doc-dates">
-            {issueDateText ? (
-              <div>
-                <dt>報價日期</dt>
-                <dd>{issueDateText}</dd>
-              </div>
-            ) : null}
-            {validUntilText ? (
-              <div>
-                <dt>有效期限</dt>
-                <dd>{validUntilText}</dd>
-              </div>
-            ) : null}
-          </dl>
+            <dl className="doc-dates">
+              {issueDateText ? (
+                <div>
+                  <dt>報價日期</dt>
+                  <dd>{issueDateText}</dd>
+                </div>
+              ) : null}
+              {validUntilText ? (
+                <div>
+                  <dt>有效期限</dt>
+                  <dd>{validUntilText}</dd>
+                </div>
+              ) : null}
+            </dl>
 
-          <table className="doc-grid doc-parties">
-            <thead>
-              <tr>
-                <th className="doc-grid-label" scope="col">
-                  <span className="sr-only">欄位</span>
-                </th>
-                <th scope="col">報價方</th>
-                <th scope="col">客戶</th>
-              </tr>
-            </thead>
-            <tbody>
-              {partyRows.map((row) => (
-                <tr key={row.label}>
-                  <th scope="row">{row.label}</th>
-                  <td>{row.issuer.trim()}</td>
-                  <td>{row.client.trim()}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-
-          <section className="doc-section">
-            <h3 className="doc-section-title">報價項目</h3>
-            <div className="preview-table-wrap">
-              <table className="doc-items">
-                <thead>
-                  <tr>
-                    <th>類別</th>
-                    <th>品項</th>
-                    <th>說明</th>
-                    <th className="doc-num">數量</th>
-                    <th>單位</th>
-                    <th className="doc-num">單價</th>
-                    <th className="doc-num">小計</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {displayItems.map(({ item, originalIndex }) => (
-                    <tr key={item.id}>
-                      <td>{formatQuoteItemCategory(item) || '-'}</td>
-                      <td>{formatQuoteItemName(item, originalIndex)}</td>
-                      <td>{item.description || '-'}</td>
-                      <td className="doc-num">{item.quantity || 0}</td>
-                      <td>{item.unit || '-'}</td>
-                      <td className="doc-num">{money(item.unitPrice || 0)}</td>
-                      <td className="doc-num">{money(calculateItemSubtotal(item))}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          <dl className="doc-totals" aria-label="金額摘要">
-            <TotalRow label="服務費小計" value={money(totals.serviceSubtotal)} />
-            {data.discountEnabled ? (
-              <TotalRow label="折扣" value={money(totals.discountAmount)} />
-            ) : null}
-            {shouldIncludeReimbursableInTax ? (
-              <TotalRow label="實報實銷預估" value={money(totals.reimbursableEstimate)} />
-            ) : null}
-            <TotalRow label={taxLabel} value={money(totals.taxAmount)} />
-            <TotalRow
-              className="doc-total-main"
-              label="本次報價小計"
-              value={money(totals.quoteSubtotal)}
-            />
-            {reimbursable.enabled ? (
-              reimbursable.hasEstimate ? (
-                reimbursable.taxTreatment === 'included' ? (
-                  <TotalRow
-                    className="doc-total-after"
-                    label="實報實銷處理方式"
-                    value="併入報價金額計算稅額"
-                  />
-                ) : (
-                  <>
-                    <TotalRow
-                      className="doc-total-after"
-                      label="實報實銷預估"
-                      value={money(totals.reimbursableEstimate)}
-                    />
-                    <TotalRow
-                      className="doc-total-estimate"
-                      label="預估總額"
-                      value={money(totals.estimatedTotal ?? totals.quoteSubtotal)}
-                    />
-                  </>
-                )
-              ) : (
-                <TotalRow
-                  className="doc-total-after"
-                  label="實報實銷"
-                  value="另計，依實際支出憑證請款"
-                />
-              )
-            ) : null}
-          </dl>
-
-          {hasSupplementalInfo ? (
-            <section className="doc-section">
-              <h3 className="doc-section-title">補充資訊</h3>
-              <dl className="doc-notes">
-                {reimbursable.enabled ? (
-                  <NoteRow
-                    label="實報實銷"
-                    value={[
-                      reimbursable.description.trim(),
-                      `處理方式：${
-                        reimbursable.taxTreatment === 'included'
-                          ? '併入報價金額計算稅額'
-                          : '另列，不納入本次服務費稅額計算'
-                      }`,
-                    ]
-                      .filter(Boolean)
-                      .join('\n')}
-                  />
-                ) : null}
-                <NoteRow label="付款方式" value={data.paymentTerms} />
-                <NoteRow label="交付說明" value={data.deliveryNotes} />
-                <NoteRow label="備註" value={data.notes} />
-                <NoteRow label="條款" value={data.terms} />
-              </dl>
-            </section>
-          ) : null}
-
-          {data.showSignatures ? (
-            <table className="doc-grid doc-sign" aria-label="簽名欄位">
+            <table className="doc-grid doc-parties">
               <thead>
                 <tr>
-                  <th scope="col">報價方簽名簽章</th>
-                  <th scope="col">客戶簽名簽章</th>
+                  <th className="doc-grid-label" scope="col">
+                    <span className="sr-only">欄位</span>
+                  </th>
+                  <th scope="col">報價方</th>
+                  <th scope="col">客戶</th>
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <td className="doc-sign-box">
-                    {data.issuerSignatureImage ? (
-                      <img src={data.issuerSignatureImage} alt="報價方簽名" />
-                    ) : null}
-                  </td>
-                  <td className="doc-sign-box" />
-                </tr>
-                <tr>
-                  <td className="doc-sign-date">
-                    {issueDateText ? rocDate(data.issueDate, true) : blankRocDate}
-                  </td>
-                  <td className="doc-sign-date">{blankRocDate}</td>
-                </tr>
+                {partyRows.map((row) => (
+                  <tr key={row.label}>
+                    <th scope="row">{row.label}</th>
+                    <td>{row.issuer.trim()}</td>
+                    <td>{row.client.trim()}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
-          ) : null}
-        </div>
 
-        <p className="doc-foot">
-          {validUntilText
-            ? `本報價單自報價日起 ${validDays} 天內有效（至 ${validUntilText}），逾期請重新確認報價。`
-            : '報價有效期限請與報價方確認。'}
-          實際服務內容與金額，以雙方書面確認為準。
-        </p>
-      </article>
+            <section className="doc-section">
+              <h3 className="doc-section-title">報價項目</h3>
+              <div className="preview-table-wrap">
+                <table className="doc-items">
+                  <thead>
+                    <tr>
+                      <th>類別</th>
+                      <th>品項</th>
+                      <th>說明</th>
+                      <th className="doc-num">數量</th>
+                      <th>單位</th>
+                      <th className="doc-num">單價</th>
+                      <th className="doc-num">小計</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {displayItems.map(({ item, originalIndex }) => (
+                      <tr key={item.id}>
+                        <td>{formatQuoteItemCategory(item) || '-'}</td>
+                        <td>{formatQuoteItemName(item, originalIndex)}</td>
+                        <td>{item.description || '-'}</td>
+                        <td className="doc-num">{item.quantity || 0}</td>
+                        <td>{item.unit || '-'}</td>
+                        <td className="doc-num">{money(item.unitPrice || 0)}</td>
+                        <td className="doc-num">{money(calculateItemSubtotal(item))}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <dl className="doc-totals" aria-label="金額摘要">
+              <TotalRow label="服務費小計" value={money(totals.serviceSubtotal)} />
+              {data.discountEnabled ? (
+                <TotalRow label="折扣" value={money(totals.discountAmount)} />
+              ) : null}
+              {shouldIncludeReimbursableInTax ? (
+                <TotalRow label="實報實銷預估" value={money(totals.reimbursableEstimate)} />
+              ) : null}
+              <TotalRow label={taxLabel} value={money(totals.taxAmount)} />
+              <TotalRow
+                className="doc-total-main"
+                label="本次報價小計"
+                value={money(totals.quoteSubtotal)}
+              />
+              {reimbursable.enabled ? (
+                reimbursable.hasEstimate ? (
+                  reimbursable.taxTreatment === 'included' ? (
+                    <TotalRow
+                      className="doc-total-after"
+                      label="實報實銷處理方式"
+                      value="併入報價金額計算稅額"
+                    />
+                  ) : (
+                    <>
+                      <TotalRow
+                        className="doc-total-after"
+                        label="實報實銷預估"
+                        value={money(totals.reimbursableEstimate)}
+                      />
+                      <TotalRow
+                        className="doc-total-estimate"
+                        label="預估總額"
+                        value={money(totals.estimatedTotal ?? totals.quoteSubtotal)}
+                      />
+                    </>
+                  )
+                ) : (
+                  <TotalRow
+                    className="doc-total-after"
+                    label="實報實銷"
+                    value="另計，依實際支出憑證請款"
+                  />
+                )
+              ) : null}
+            </dl>
+
+            {hasSupplementalInfo ? (
+              <section className="doc-section">
+                <h3 className="doc-section-title">補充資訊</h3>
+                <dl className="doc-notes">
+                  {reimbursable.enabled ? (
+                    <NoteRow
+                      label="實報實銷"
+                      value={[
+                        reimbursable.description.trim(),
+                        `處理方式：${
+                          reimbursable.taxTreatment === 'included'
+                            ? '併入報價金額計算稅額'
+                            : '另列，不納入本次服務費稅額計算'
+                        }`,
+                      ]
+                        .filter(Boolean)
+                        .join('\n')}
+                    />
+                  ) : null}
+                  <NoteRow label="付款方式" value={data.paymentTerms} />
+                  <NoteRow label="交付說明" value={data.deliveryNotes} />
+                  <NoteRow label="備註" value={data.notes} />
+                  <NoteRow label="條款" value={data.terms} />
+                </dl>
+              </section>
+            ) : null}
+
+            {data.showSignatures ? (
+              <table className="doc-grid doc-sign" aria-label="簽名欄位">
+                <thead>
+                  <tr>
+                    <th scope="col">報價方簽名簽章</th>
+                    <th scope="col">客戶簽名簽章</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td className="doc-sign-box">
+                      {data.issuerSignatureImage ? (
+                        <img src={data.issuerSignatureImage} alt="報價方簽名" />
+                      ) : null}
+                    </td>
+                    <td className="doc-sign-box" />
+                  </tr>
+                  <tr>
+                    <td className="doc-sign-date">
+                      {issueDateText ? rocDate(data.issueDate, true) : blankRocDate}
+                    </td>
+                    <td className="doc-sign-date">{blankRocDate}</td>
+                  </tr>
+                </tbody>
+              </table>
+            ) : null}
+          </div>
+
+          <p className="doc-foot">
+            {validUntilText
+              ? `本報價單自報價日起 ${validDays} 天內有效（至 ${validUntilText}），逾期請重新確認報價。`
+              : '報價有效期限請與報價方確認。'}
+            實際服務內容與金額，以雙方書面確認為準。
+          </p>
+        </article>
+      </PreviewScaler>
     </aside>
   );
 }

@@ -15,7 +15,14 @@ try {
   const { createDefaultQuoteData } = await server.ssrLoadModule('/src/utils/defaultQuote.ts');
   const { calculateTotals } = await server.ssrLoadModule('/src/utils/calculation.ts');
   const { generateQuotePlainText } = await server.ssrLoadModule('/src/utils/quoteText.ts');
-  const { loadQuoteData, saveQuoteData, clearQuoteData } = await server.ssrLoadModule('/src/utils/storage.ts');
+  const { documentAdapter } = await server.ssrLoadModule('/src/utils/storage.ts');
+  const { createPersistence, createEmptyStore } = await server.ssrLoadModule('/src/utils/documentStore.ts');
+  const persistence = createPersistence(documentAdapter);
+  const saveQuoteData = (doc) => {
+    const store = { ...createEmptyStore(documentAdapter), documents: [{ ...doc, id: 'doc-1', sent: false }] };
+    assert.equal(persistence.save(store), 'saved');
+  };
+  const loadQuoteData = () => persistence.load().store.documents[0];
   const { QuotePreview } = await server.ssrLoadModule('/src/components/QuotePreview.tsx');
   const { TotalsSummary } = await server.ssrLoadModule('/src/components/TotalsSummary.tsx');
   const { TotalsEditor } = await server.ssrLoadModule('/src/components/TotalsEditor.tsx');
@@ -25,7 +32,7 @@ try {
   const originalWriteFile = XLSX.writeFile;
   XLSX.writeFile = (workbook) => { exported = workbook; };
   try {
-    loadQuoteData(); // Match App initialization before the first autosave.
+    persistence.load(); // Match App initialization before the first autosave.
     const data = createDefaultQuoteData();
     assert.equal(data.discountEnabled, false);
     data.items[0].quantity = 2;
@@ -64,17 +71,21 @@ try {
       assert.equal(loadQuoteData().showSignatures, showSignatures);
       assert.equal(loadQuoteData().issuerSignatureImage, signatureImage);
     }
+    // 第一階段的單份草稿：遷移時沿用舊規則（沒有開關的舊稿都顯示簽名、套用折扣）。
+    persistence.clear();
     const oldSignatureData = { ...data };
     delete oldSignatureData.showSignatures;
-    saveQuoteData(oldSignatureData);
+    stored.set('simple-quote-generator.quote-data', JSON.stringify(oldSignatureData));
     assert.equal(loadQuoteData().showSignatures, true);
-    assert.equal(clearQuoteData().showSignatures, true);
+    persistence.clear();
     const legacy = { ...data };
     delete legacy.discountEnabled;
-    saveQuoteData(legacy);
+    stored.set('simple-quote-generator.quote-data', JSON.stringify(legacy));
     assert.equal(loadQuoteData().discountEnabled, true);
     assert.equal(calculateTotals(loadQuoteData()).quoteSubtotal, 945);
-    assert.equal(clearQuoteData().discountEnabled, false);
+    persistence.clear();
+    assert.equal(stored.size, 0);
+    assert.equal(createDefaultQuoteData().discountEnabled, false);
     data.discountEnabled = true;
     data.discountAmount = 2000;
     assert.equal(calculateTotals(data).quoteSubtotal, 0);
