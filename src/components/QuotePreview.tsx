@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { QuoteData, Totals } from '../types/quote';
 import { PreviewScaler } from './PreviewScaler';
 import { calculateItemSubtotal } from '../utils/calculation';
@@ -8,6 +9,16 @@ import {
   formatQuoteItemName,
   getGroupedQuoteItems,
 } from '../utils/items';
+
+/* 文件標題寬度：中日韓字算 1、英數與符號算 0.6，CSS 依此縮小字級（global.css .doc-head h2）。 */
+const titleUnits = (title: string) =>
+  [...title].reduce((n, ch) => n + (/[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]/.test(ch) ? 1 : 0.6), 0);
+const titleClass = (title: string) => {
+  const units = titleUnits(title);
+  return units <= 2 ? 'is-short' : units > 9 ? 'is-long' : undefined;
+};
+const titleStyle = (title: string) =>
+  ({ '--title-units': Math.max(titleUnits(title), 1).toFixed(1) }) as CSSProperties;
 
 interface QuotePreviewProps {
   data: QuoteData;
@@ -91,7 +102,9 @@ export function QuotePreview({ data, totals }: QuotePreviewProps) {
                   <img src={data.issuerLogoImage} alt="報價方 Logo" />
                 </div>
               ) : null}
-              <h2 className={[...title].length <= 2 ? 'is-short' : undefined}>{title}</h2>
+              <h2 className={titleClass(title)} style={titleStyle(title)}>
+                {title}
+              </h2>
               {data.quoteNumber.trim() ? (
                 <p className="doc-no">編號 {data.quoteNumber.trim()}</p>
               ) : null}

@@ -1051,13 +1051,24 @@ input[type='file'] {
   padding: 0 30mm;
   color: var(--doc-ink);
   font-family: var(--doc-serif);
-  /* 預覽欄較窄時跟著縮小、不換行；A4 列印時仍為 25pt。 */
-  font-size: min(25pt, calc((100cqi - 60mm) / 9.5));
-  white-space: nowrap;
+  /* 依標題字數縮小（--title-units 由元件算出：中日韓字 1、英數 0.6），最小 15pt；
+     再長就平均換成兩行，不會超出紙張。預覽與列印共用。 */
+  --title-track: 0.3;
+  font-size: clamp(
+    15pt,
+    calc((100cqi - 60mm) / (var(--title-units, 6) * (1 + var(--title-track)))),
+    25pt
+  );
   font-weight: 700;
-  letter-spacing: 0.3em;
-  text-indent: 0.3em;
+  letter-spacing: calc(var(--title-track) * 1em);
+  text-indent: calc(var(--title-track) * 1em);
   line-height: 1.3;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.doc-head h2.is-long {
+  --title-track: 0.12;
 }
 
 .doc-head h2.is-short {
