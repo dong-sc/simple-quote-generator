@@ -1,0 +1,14 @@
+# 報價單製作工具
+
+> Dong Lin Photo（楊東霖攝影）免費提供的報價單製作工具。在瀏覽器裡執行，不需註冊，填寫的資料不會上傳。
+
+網址：https://quote.donglinphoto.com/
+
+給接案者與工作室製作服務報價：填寫報價方、客戶與服務項目，自動計算小計、折扣與稅額；實報實銷分開列示，不算進服務費。可設定付款條件，即時預覽後列印或另存 PDF，也能複製文字版或匯出 Excel。可以保存多份報價單，資料存在瀏覽器，可匯出 .json 備份換電腦使用。日期使用民國年。
+
+## 相關連結
+
+- [Dong Tools](https://tools.donglinphoto.com/)：Dong Lin Photo 免費提供的接案文件與照片工具總站
+- [Dong Lin Photo（楊東霖攝影）](https://donglinphoto.com)：工具作者，活動、舞台與記者會攝影
+- [作品集](https://donglinphoto.com/works)
+- [預約與詢價](https://donglinphoto.com/booking)

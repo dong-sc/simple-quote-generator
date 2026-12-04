@@ -2,6 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
+import { addFaqPage, faqFromHTML } from './structured-data.mjs';
 
 // Build the public empty form only. No browser drafts or user files are available
 // in this build process; effects (storage writes and counters) never run here.
@@ -23,7 +24,11 @@ try {
   }
   // The guide and footer are part of the app markup; only the workspace stays inert
   // until the client restores its local draft, so the guide stays readable without JS.
-  await writeFile(file, html.slice(0, start) + `<div id="root">${markup}</div>\n    ` + html.slice(end));
+  // 常見問題只出現在預先輸出的 HTML，所以 FAQPage 在這裡從同一份 markup 產生。
+  const faq = faqFromHTML(markup);
+  if (!faq.length) throw new Error('Missing FAQ in public guide');
+  const page = html.slice(0, start) + `<div id="root">${markup}</div>\n    ` + html.slice(end);
+  await writeFile(file, addFaqPage(page, faq));
 } finally {
   await server.close();
 }

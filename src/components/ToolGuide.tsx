@@ -49,6 +49,17 @@ export function ToolGuide() {
         <summary>日期為什麼是民國年？</summary>
         <p>報價單上的日期統一用民國年，例如「115 年 12 月 2 日」，和台灣常見的請款、領據文件一致。</p>
       </details>
+      <details>
+        <summary>這個工具是誰做的？要付費嗎？</summary>
+        <p>
+          由 Dong Lin Photo（楊東霖攝影）製作，免費使用，不需註冊。平常主要拍活動、舞台與記者會，接案的報價、請款這些事重複久了，就寫成工具分享出來。需要活動攝影時，可以到{' '}
+          <a href="https://donglinphoto.com" target="_blank" rel="noopener">
+            donglinphoto.com
+            <span className="sr-only">（另開新分頁）</span>
+          </a>{' '}
+          看作品與預約。
+        </p>
+      </details>
       <p>
         <a href="https://tools.donglinphoto.com/" target="_blank" rel="noopener">
           查看 Dong Tools 的照片排版、報價與文件工具
