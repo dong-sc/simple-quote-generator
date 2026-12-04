@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getTodayString, rocShortDate } from '../utils/date';
+import { fileName } from '../utils/fileName';
 import { downloadText } from '../utils/download';
 import {
   BACKUP_LIMIT_BYTES,
@@ -179,7 +180,7 @@ export function useDocumentStore() {
     if (!store.documents.length) return;
     const notice = adapter.sensitiveNotice(store.documents);
     if (notice && !window.confirm(`${notice}\n繼續匯出備份？`)) return;
-    downloadText(JSON.stringify(store), `${noun}-備份-${getTodayString()}.json`);
+    downloadText(JSON.stringify(store), `${fileName(noun, '備份', getTodayString())}.json`);
     showStatus(`已匯出 ${store.documents.length} 份${noun}的備份。`);
   }
 
@@ -252,7 +253,7 @@ export function useDocumentStore() {
       showStatus('讀不到原始紀錄，無法另存。', 'error');
       return;
     }
-    downloadText(raw, `${noun}-原始資料-${getTodayString()}.json`);
+    downloadText(raw, `${fileName(noun, '原始資料', getTodayString())}.json`);
   }
 
   return {
