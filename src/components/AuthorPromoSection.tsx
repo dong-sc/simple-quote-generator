@@ -1,3 +1,4 @@
+// 文字與連結和 Dong Tools 總站 src/data/tools.ts 的 author 一致；只在網頁上顯示，不會印進文件。
 export function AuthorPromoSection() {
   return (
     <section className="author-promo-section" aria-labelledby="author-promo-title">
@@ -5,34 +6,35 @@ export function AuthorPromoSection() {
         <div className="author-promo-content">
           <p className="author-promo-label">Dong Lin Photo</p>
 
-          <h2 id="author-promo-title">需要拍攝，或想把工作流程整理得更順？</h2>
+          <h2 id="author-promo-title">做這些工具的人，平常在拍照。</h2>
 
           <p>
-            這些小工具由 Dong Lin Photo 製作。平常主要工作是活動攝影、舞台攝影、
-            記者會與各類現場影像紀錄，也持續把接案、報價、預約、交付等重複流程，
-            整理成更容易使用的工具。
+            主要拍活動、舞台與記者會現場。報價、請款這些事重複久了，就順手寫成工具，
+            把麻煩處理掉，剩下的時間拿去把照片拍好。
           </p>
 
-          <p>
-            如果你正在找攝影師，或對預約系統、報價流程、接案文件與小型工作工具有興趣，
-            可以到我的網站看看。
-          </p>
+          <p>如果你正在找攝影師，或想聊聊拍攝合作，從這裡開始。</p>
         </div>
 
         <div className="author-promo-actions">
           <a
             className="button"
-            href="https://donglinphoto.com/"
+            href="https://donglinphoto.com/works"
             target="_blank"
             rel="noopener noreferrer"
           >
-            看作品與合作方式
+            看攝影作品
             <span className="sr-only">（另開新分頁）</span>
           </a>
-
-          <p className="author-promo-note">
-            攝影服務、作品集、預約入口與工作流程工具整理
-          </p>
+          <a
+            className="button quiet"
+            href="https://donglinphoto.com/booking"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            談拍攝合作
+            <span className="sr-only">（另開新分頁）</span>
+          </a>
         </div>
       </div>
     </section>
