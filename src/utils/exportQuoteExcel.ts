@@ -1,3 +1,4 @@
+import { documentFileName } from './fileName';
 import type { QuoteData, Totals } from '../types/quote';
 import { calculateItemSubtotal } from './calculation';
 import { clampNonNegative, formatCurrency } from './currency';
@@ -16,20 +17,6 @@ type MergeRange = {
 
 function cleanText(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
-}
-
-function safeFilePart(value: string): string {
-  return cleanText(value).replace(/[\\/:*?"<>|]/g, '-');
-}
-
-function getExportFileName(data: QuoteData): string {
-  const date = cleanText(data.issueDate) || new Date().toISOString().slice(0, 10);
-  const clientName = safeFilePart(data.clientName || data.clientCompany);
-  const datePart = safeFilePart(date);
-
-  return clientName
-    ? `報價單_${clientName}_${datePart}.xlsx`
-    : `報價單_${datePart}.xlsx`;
 }
 
 function pushMergedRow(
@@ -249,5 +236,5 @@ export async function exportQuoteExcel(
   worksheet['!merges'] = merges;
   XLSX.utils.book_append_sheet(workbook, worksheet, '報價單資料');
 
-  XLSX.writeFile(workbook, getExportFileName(data), { compression: true });
+  XLSX.writeFile(workbook, `${documentFileName(data)}.xlsx`, { compression: true });
 }
