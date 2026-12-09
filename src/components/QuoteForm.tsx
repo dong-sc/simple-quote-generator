@@ -23,7 +23,7 @@ export function QuoteForm({ data, onChange, totals, disabled = false }: QuoteFor
   }
 
   return (
-    <form className="quote-form" onSubmit={(event) => event.preventDefault()}>
+    <form className="document-form" onSubmit={(event) => event.preventDefault()}>
       <fieldset className="cw-fieldset" disabled={disabled}>
         <legend className="sr-only">報價單內容</legend>
         <section className="form-section">

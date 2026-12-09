@@ -142,3 +142,7 @@ export const githubSponsorsUrl = "https://github.com/sponsors/your-account";
 ## 靜態 HTML
 
 `npm run build` 會把同一個 React 表單的空白預設狀態預先輸出至 HTML，讓工具標題、欄位與相關工具連結可直接讀取並穩定首屏版面。預先輸出的表單在 JavaScript 還原本機草稿前不可輸入；建置不讀取瀏覽器草稿或使用者檔案，也不需要伺服器 runtime。
+
+## Casework 共用檔
+
+`casework-shared.json` 列出的檔案（共用元件、儲存、樣式、設定與 workflow）是 Casework 共用檔的複本，正本在 [dong-tools-suite/shared/casework-react](https://github.com/dong-sc/dong-tools-suite/tree/main/shared/casework-react)。要改請到那裡改，再執行 `npm run casework:sync` 同步到三個工具；直接在這裡改會讓 `npm test` 失敗。這個工具自己的名稱、網址與識別色在 `src/tool.config.ts`、`src/styles/tool.css`。
