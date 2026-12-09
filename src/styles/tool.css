@@ -1,0 +1,12 @@
+/* 這個工具的識別色（docs/casework-design.md §1、§8）。其他樣式在共用的 global.css。 */
+:root {
+  --tool: #856536;
+  --tool-soft: #f3ede1;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --tool: #c9a46a;
+    --tool-soft: #2a241b;
+  }
+}

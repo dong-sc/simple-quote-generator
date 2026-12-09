@@ -1,9 +1,10 @@
-export const projectUrl = 'https://quote.donglinphoto.com/';
+import { toolConfig } from '../tool.config';
 
-export const shareTitle = '報價單製作工具｜Dong Tools';
+export const projectUrl = toolConfig.url;
 
-export const shareText =
-  '不用登入、不需安裝，打開就能快速產生可列印、可另存 PDF 的報價單。推薦給自由工作者與小型工作室。';
+export const shareTitle = toolConfig.shareTitle;
+
+export const shareText = toolConfig.shareText;
 
 export const bobaSponsorUrl = 'https://donglinphoto.bobaboba.me';
 

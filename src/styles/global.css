@@ -1,9 +1,7 @@
-/* Casework 系列設計 token（docs/casework-design.md §1）。只改 --tool 與 --tool-soft。 */
+/* Casework 系列設計 token（docs/casework-design.md §1）。這是三個工具共用的檔案；識別色在 tool.css。 */
 :root {
   color-scheme: light dark;
-  /* 每個工具只改這兩行 */
-  --tool: #856536;
-  --tool-soft: #f3ede1;
+  /* 識別色 --tool、--tool-soft 在各工具自己的 tool.css */
 
   --ink: #22241f;
   --muted: #6a6c63;
@@ -60,9 +58,6 @@
     --warn-ink: #e1c98d;
     --bad: #e2917f;
     --ok: #9fc28c;
-    /* 識別色提亮，各工具只改這兩行 */
-    --tool: #c9a46a;
-    --tool-soft: #2a241b;
   }
 }
 
@@ -641,7 +636,7 @@ a {
   background: var(--surface);
 }
 
-.quote-form {
+.document-form {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -878,6 +873,22 @@ input[type='file'] {
 
 .item-card-header strong {
   font-size: 13px;
+}
+
+.doc-confirm {
+  margin-top: 5mm;
+  font-size: 9.5pt;
+  white-space: pre-wrap;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.doc-date {
+  margin-top: 4mm;
+  text-align: center;
+  font-size: 11pt;
+  letter-spacing: 0.14em;
+  font-variant-numeric: tabular-nums;
 }
 
 .item-subtotal {
@@ -1153,6 +1164,11 @@ input[type='file'] {
 
 .doc-grid .doc-grid-label {
   width: 20mm;
+}
+
+.doc-grid .doc-mono {
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
 }
 
 .doc-grid thead th {

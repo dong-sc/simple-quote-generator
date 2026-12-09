@@ -1,6 +1,8 @@
 // Casework 系列列由 Dong Tools 總站的 series.js 提供（index.html 以 async 載入）。
 // 載入失敗時不會顯示系列列，工具本身照常運作。
-export const CASEWORK_TOOL_ID = 'quote';
+import { toolConfig } from '../tool.config';
+
+export const CASEWORK_TOOL_ID = toolConfig.id;
 
 type DongCasework = {
   mountBar: (id: string, target?: Element) => unknown;
