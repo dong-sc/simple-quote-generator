@@ -65,7 +65,7 @@ export function QuoteItemsEditor({ data, onChange }: QuoteItemsEditorProps) {
                   onChange={(event) =>
                     updateItem(item.id, { category: event.target.value })
                   }
-                  placeholder="可留空，例如：攝影服務、設計費、顧問費"
+                  placeholder="例如：攝影服務、設計費、顧問費"
                 />
               </label>
               <label className="wide-field">

@@ -41,7 +41,6 @@ export function QuoteForm({ data, onChange, totals, disabled = false }: QuoteFor
               <input
                 value={data.quoteNumber}
                 onChange={(event) => update('quoteNumber', event.target.value)}
-                placeholder="可留空"
               />
             </label>
             <label>

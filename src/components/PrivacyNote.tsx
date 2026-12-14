@@ -1,27 +1,28 @@
+import { toolConfig } from '../tool.config';
+
+// 隱私說明（§4）：一行摘要，細節收在「詳情」裡；各工具的條目在 tool.config.ts。
+const common = [
+  '不用登入；換裝置或清除瀏覽器資料就會消失，重要內容請先匯出備份。',
+  '同時在兩個分頁編輯時，這一頁不會覆寫另一頁已保存的內容；畫面會提醒你先匯出備份，再重新載入。',
+  '在共用電腦上用完，請按頁尾的「清除此工具的本機紀錄」。',
+  '頁面只會送出一次匿名的使用次數，不包含任何填寫內容。',
+];
+
 export function PrivacyNote() {
   return (
-    <section className="cw-privacy" aria-label="資料處理說明">
-      <p>
-        <b>資料只存在這台裝置的瀏覽器，不會上傳。</b>
-        不用登入；換裝置或清除瀏覽器資料就會消失，重要內容請匯出備份。
-      </p>
-      <details>
-        <summary>資料怎麼處理、要注意什麼</summary>
-        <ul>
-          <li>
-            每份報價單都會自動保存在這個瀏覽器，列在「我的報價單」；只有這台裝置、這個瀏覽器讀得到。
-          </li>
-          <li>上傳的 Logo 與簽名檔會先縮小，再和報價內容一起保存在瀏覽器，不會傳到任何伺服器。</li>
-          <li>
-            「匯出備份」會下載一個 .json 檔，包含所有報價單、Logo 與簽名檔；換電腦時用「匯入備份」接回來。備份檔含簽名影像，請放在安全的位置。
-          </li>
-          <li>
-            同時在兩個分頁編輯時，這一頁不會覆寫另一頁已保存的內容；畫面會提醒你先匯出備份，再重新載入。
-          </li>
-          <li>在共用電腦上用完，請按頁尾的「清除此工具的本機紀錄」。</li>
-          <li>頁面只會送出一次匿名的使用次數，不包含任何填寫內容。</li>
-        </ul>
-      </details>
-    </section>
+    <details className="cw-privacy">
+      <summary>
+        資料只存在這台裝置，不上傳
+        <span className="cw-info" aria-hidden="true">
+          i
+        </span>
+        <span className="sr-only">（展開資料處理說明）</span>
+      </summary>
+      <ul>
+        {[...toolConfig.privacy, ...common].map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </details>
   );
 }

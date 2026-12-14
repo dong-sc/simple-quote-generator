@@ -54,7 +54,7 @@ test('the empty state offers a first document and the backup actions', async () 
   assert.ok(html.includes('複製成新報價單'));
   assert.ok(html.includes('↓ 匯出備份'));
   assert.ok(html.includes('↑ 匯入備份'));
-  assert.ok(html.includes('重要內容請匯出備份'));
+  assert.ok(html.includes('重要內容請先匯出備份'));
   assert.ok(!html.includes('報價單預覽'), 'the preview is hidden without documents');
   // 工具列順序：新增、複製在左，列印在最後。
   const order = ['＋ 新增報價單', '複製成新報價單', '↓ 匯出備份', '↑ 匯入備份', '複製文字版',
@@ -83,7 +83,7 @@ test('saved documents render as a list with the active one pressed and sent ones
     assert.ok(html.includes('NT$1,050'));
     assert.ok(html.includes('已送出'));
     assert.ok(/<fieldset class="cw-fieldset" disabled=""/.test(html));
-    assert.ok(html.includes('已標記送出。'));
+    assert.ok(html.includes('已送出，內容已鎖定。'));
     assert.ok(html.includes('恢復編輯'));
     assert.ok(html.includes('報價單預覽'));
   } finally {

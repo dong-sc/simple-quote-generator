@@ -22,8 +22,7 @@ export function StorageNote({
       <div className="cw-note" role="alert">
         <p>
           <b>這次的修改沒有保存。</b>
-          瀏覽器拒絕寫入，可能是空間已滿或正在使用私密瀏覽。畫面上的內容仍可編輯與列印，請先匯出備份；也可以刪除用不到的
-          {noun}騰出空間。
+          瀏覽器拒絕寫入（空間已滿或私密瀏覽）。請先匯出備份，或刪除用不到的{noun}。
         </p>
       </div>
     );
@@ -32,8 +31,8 @@ export function StorageNote({
     return (
       <div className="cw-note" role="alert">
         <p>
-          <b>另一個分頁已更新紀錄，這個畫面的修改不會保存。</b>
-          需要留存這個畫面的內容，請先匯出備份，再重新載入。
+          <b>另一個分頁已更新，這裡的修改不會保存。</b>
+          要留存請先匯出備份，再重新載入。
         </p>
         <div className="cw-note-actions">
           <button className="button small" type="button" onClick={onReload}>
@@ -47,8 +46,8 @@ export function StorageNote({
     return (
       <div className="cw-note" role="alert">
         <p>
-          <b>無法讀取這個瀏覽器保存的{noun}，原資料沒有被覆蓋。</b>
-          可以先保留原始資料檔；要重新開始，請按頁尾的「清除此工具的本機紀錄」。
+          <b>讀不到保存的{noun}，原資料沒有被覆蓋。</b>
+          可先保留原始資料檔；要重來，按頁尾的「清除此工具的本機紀錄」。
         </p>
         <div className="cw-note-actions">
           <button className="button small" type="button" onClick={onDownloadRaw}>
@@ -65,8 +64,7 @@ export function StorageNote({
     return (
       <div className="cw-note" role="status">
         <p>
-          <b>舊版草稿無法讀取。</b>
-          原資料仍留在這個瀏覽器，沒有被覆蓋或刪除。
+          <b>舊版草稿無法讀取，</b>原資料仍留在這個瀏覽器。
         </p>
       </div>
     );

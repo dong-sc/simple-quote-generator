@@ -295,63 +295,47 @@ a {
   line-height: 1.25;
 }
 
-.cw-lead {
-  max-width: 640px;
-  margin: 8px 0 0;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.cw-flow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 20px;
-  margin: 14px 0 0;
-  padding: 0;
-  list-style: none;
+/* ---- 隱私提醒（§4）：一行摘要，點 i 展開 ---- */
+.cw-privacy {
+  margin: -4px 0 16px;
   color: var(--muted);
   font-size: 12px;
 }
 
-.cw-flow b {
-  margin-right: 6px;
-  color: var(--tool);
-  font-size: 11px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-/* ---- 隱私提醒（§4） ---- */
-.cw-privacy {
-  margin: 0 0 18px;
-  padding-left: 12px;
-  border-left: 2px solid var(--line-strong);
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.cw-privacy p {
-  margin: 0;
-}
-
-.cw-privacy b {
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.cw-privacy details {
-  margin-top: 4px;
-}
-
 .cw-privacy summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   width: fit-content;
   cursor: pointer;
+  list-style: none;
+}
+
+.cw-privacy summary::-webkit-details-marker {
+  display: none;
+}
+
+.cw-info {
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  font-family: Georgia, serif;
+  font-size: 10px;
+  font-style: italic;
+  line-height: 1;
+}
+
+.cw-privacy summary:hover,
+.cw-privacy[open] summary {
   color: var(--ink);
 }
 
 .cw-privacy ul {
   max-width: 760px;
-  margin: 6px 0 4px;
+  margin: 8px 0 4px;
   padding-left: 20px;
 }
 
@@ -627,9 +611,7 @@ a {
 }
 
 /* ---- Panel ---- */
-.form-section,
-.support-section,
-.author-promo-card {
+.form-section {
   padding: 20px;
   border: 1px solid var(--line);
   border-radius: var(--radius-panel);
@@ -1351,17 +1333,30 @@ input[type='file'] {
   padding-bottom: 4mm;
 }
 
-/* ---- 使用說明（§2.8） ---- */
+/* ---- 使用說明（§2.8）：整段收合 ---- */
 .tool-guide-content {
   margin-top: 40px;
-  padding-top: 28px;
+  padding-top: 16px;
   border-top: 1px solid var(--line);
   font-size: 14px;
   line-height: 1.8;
 }
 
-.tool-guide-content > * {
+.tool-guide-content > *,
+.cw-guide > * {
   max-width: 760px;
+}
+
+.cw-guide > summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.cw-guide > summary:hover,
+.cw-guide[open] > summary {
+  color: var(--ink);
 }
 
 .tool-guide-content h2 {
@@ -1369,10 +1364,6 @@ input[type='file'] {
   color: var(--ink);
   font-size: 17px;
   font-weight: 700;
-}
-
-.tool-guide-content h2:first-child {
-  margin-top: 0;
 }
 
 .tool-guide-content p {
@@ -1385,16 +1376,16 @@ input[type='file'] {
   padding-left: 22px;
 }
 
-.tool-guide-content details {
+.tool-guide-content details details {
   padding: 8px 0;
   border-bottom: 1px solid var(--line);
 }
 
-.tool-guide-content details p {
+.tool-guide-content details details p {
   color: var(--muted);
 }
 
-.tool-guide-content summary {
+.tool-guide-content details details summary {
   cursor: pointer;
   font-weight: 600;
 }
@@ -1404,45 +1395,44 @@ input[type='file'] {
   text-decoration: underline;
 }
 
-/* ---- 支持與作者推廣 ---- */
-.support-section {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 24px;
+/* ---- 支持與作者推廣：各一行，不做卡片 ---- */
+.support-section,
+.author-promo-card {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  margin-top: 32px;
+  justify-content: space-between;
+  gap: 10px 24px;
+}
+
+.support-section {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
 }
 
 .support-section h2,
-.author-promo-content h2 {
+.author-promo-card h2 {
   margin: 0;
   color: var(--ink);
-  font-size: 17px;
-  font-weight: 700;
-  line-height: 1.4;
-}
-
-.support-section p,
-.author-promo-content p {
-  max-width: 720px;
-  margin: 8px 0 0;
-  color: var(--muted);
   font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
 }
 
-.support-section .support-kicker,
-.author-promo-content .author-promo-label {
-  margin: 0 0 6px;
+.author-promo-label {
+  margin-right: 10px;
   color: var(--muted);
   font-size: 12px;
   font-weight: 600;
 }
 
-.support-actions {
+.support-actions,
+.author-promo-actions {
   position: relative;
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
+  align-items: center;
   gap: 8px;
 }
 
@@ -1450,14 +1440,14 @@ input[type='file'] {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 164px;
-  height: 42px;
-  padding: 8px 16px;
+  width: 136px;
+  height: 32px;
+  padding: 5px 12px;
   border: 0;
   border-radius: var(--radius);
   background: #ad5138;
   color: #f8e0be;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   text-decoration: none;
 }
@@ -1475,36 +1465,14 @@ input[type='file'] {
 .support-message {
   position: absolute;
   right: 0;
-  bottom: -24px;
+  bottom: -22px;
   color: var(--ok);
-  font-size: 13px;
+  font-size: 12px;
   white-space: nowrap;
 }
 
 .author-promo-section {
-  margin-top: 16px;
-}
-
-.author-promo-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(220px, auto);
-  gap: 24px;
-  align-items: center;
-}
-
-.author-promo-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  align-items: flex-end;
-  text-align: right;
-}
-
-.author-promo-note {
-  max-width: 260px;
-  margin: 0;
-  color: var(--muted);
-  font-size: 13px;
+  margin-top: 14px;
 }
 
 /* ---- 頁尾（§2.9） ---- */
@@ -1521,12 +1489,17 @@ input[type='file'] {
   margin: 0;
 }
 
+.cw-footer .cw-fine {
+  margin-top: 8px;
+  color: var(--faint);
+  font-size: 12px;
+}
+
 .cw-footer-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 14px;
-  margin-top: 8px;
 }
 
 .cw-save.is-unsaved {
@@ -1573,39 +1546,13 @@ input[type='file'] {
     font-size: 26px;
   }
 
-  .form-section,
-  .support-section,
-  .author-promo-card {
+  .form-section {
     padding: 16px;
-  }
-
-  .support-section,
-  .author-promo-card {
-    grid-template-columns: 1fr;
-  }
-
-  .author-promo-actions {
-    align-items: stretch;
-    text-align: left;
-  }
-
-  .author-promo-note {
-    max-width: none;
-  }
-
-  .support-actions {
-    justify-content: stretch;
-  }
-
-  .support-actions .button,
-  .support-actions .boba-button,
-  .author-promo-actions .button {
-    width: 100%;
   }
 
   .support-message {
     position: static;
-    min-height: 20px;
+    min-height: 18px;
   }
 
   /* 手機：清單變成橫向捲動列放在最上面；先填表，工具列放在表單之後、預覽之前。 */
