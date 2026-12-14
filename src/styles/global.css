@@ -610,6 +610,60 @@ a {
   color: var(--bad);
 }
 
+/* 「⋯」選單：不常用的輸出與備份 */
+.cw-menu {
+  position: relative;
+}
+
+.cw-menu > summary {
+  min-width: 42px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 16px;
+}
+
+.cw-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.cw-menu[open] > summary {
+  background: var(--soft);
+}
+
+.cw-menu-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 10;
+  display: grid;
+  min-width: 180px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+}
+
+.cw-menu-list button {
+  padding: 9px 12px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cw-menu-list button:hover:not(:disabled) {
+  background: var(--soft);
+}
+
+.cw-menu-list button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
 /* ---- Panel ---- */
 .form-section {
   padding: 20px;
@@ -1600,34 +1654,16 @@ input[type='file'] {
 
   .cw-toolbar {
     position: static;
-    align-items: stretch;
-    flex-direction: column;
+    padding: 10px 12px;
   }
 
   .cw-toolbar-status {
-    flex: none;
+    flex-basis: 100%;
+    order: 3;
   }
 
   .cw-toolbar-status:empty {
-    min-height: 0;
-  }
-
-  .cw-toolbar-group {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .cw-toolbar-group.is-output {
-    order: -1;
-  }
-
-  .cw-toolbar-group .button {
-    width: 100%;
-  }
-
-  .cw-toolbar-group .primary {
-    grid-column: 1 / -1;
-    order: -1;
+    display: none;
   }
 
   .two-columns,
