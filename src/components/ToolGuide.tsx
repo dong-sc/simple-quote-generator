@@ -1,7 +1,9 @@
+import { ToolGuideFrame } from './ToolGuideFrame';
+
 // 使用說明與常見問題。放在 React 裡，讓頁尾能排在最後；建置時會一起預先輸出成靜態 HTML。
 export function ToolGuide() {
   return (
-    <section className="tool-guide-content" aria-label="報價單製作使用說明">
+    <ToolGuideFrame label="報價單製作使用說明">
       <h2>報價單製作可以做什麼？</h2>
       <p>
         適合接案者與工作室製作服務報價：整理項目、數量、費用、折扣、稅額及實報實銷，再輸出給客戶。
@@ -66,6 +68,6 @@ export function ToolGuide() {
           <span className="sr-only">（另開新分頁）</span>
         </a>
       </p>
-    </section>
+    </ToolGuideFrame>
   );
 }

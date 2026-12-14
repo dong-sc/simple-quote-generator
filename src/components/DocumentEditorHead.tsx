@@ -42,7 +42,7 @@ export function DocumentEditorHead({
       </div>
       {sent ? (
         <p className="cw-note cw-editor-note" role="status">
-          <b>已標記送出。</b>修改前請先按「恢復編輯」。
+          已送出，內容已鎖定。
         </p>
       ) : null}
     </div>
