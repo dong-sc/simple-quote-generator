@@ -287,6 +287,12 @@ export function createDocument<T>(
   return { ...doc, id: createId(), sent: false };
 }
 
+/** 我方資料是否填過：把這份文件「沿用」到空白文件後，和空白文件不同就算填過。 */
+export function hasOwnPartyData<T>(adapter: DocumentAdapter<T>, doc: T): boolean {
+  const blank = adapter.createBlank();
+  return JSON.stringify(adapter.carryOver(doc, blank)) !== JSON.stringify(blank);
+}
+
 /** 複製成新文件：整份複製，日期改今天、編號清空、回到整理中。 */
 export function duplicateDocument<T>(
   adapter: DocumentAdapter<T>,

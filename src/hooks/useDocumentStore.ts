@@ -147,10 +147,10 @@ export function useDocumentStore() {
     showStatus(`已複製成新${noun}，日期改為今天，編號已清空。`);
   }
 
-  function deleteActive() {
+  function deleteActive(confirmed = false) {
     if (!active) return;
     const message = `刪除「${documentLabel(active)}」這份${noun}？\n刪除後無法復原；需要留存請先匯出備份。`;
-    if (!window.confirm(message)) return;
+    if (!confirmed && !window.confirm(message)) return;
     commit((current) => {
       const documents = current.documents.filter((doc) => doc.id !== active.id);
       return {
