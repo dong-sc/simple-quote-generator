@@ -31,6 +31,20 @@ export interface DocumentSummary {
   sent: boolean;
   counterparty: string;
   amount: string;
+  /** 收款狀態；工具沒有設定 adapter.payment 時是空字串。 */
+  payment: PaymentStatus;
+}
+
+/** 收款狀態：空字串＝不追蹤或尚未送出；pending＝已送出待收款；overdue＝過了付款期限；paid＝已收款。 */
+export type PaymentStatus = '' | 'pending' | 'overdue' | 'paid';
+
+/** 收款追蹤（請款單）。有設定時，清單與編輯區標題會顯示待收款／逾期／已收款。 */
+export interface PaymentTracking<T> {
+  /** 已收款的日期（YYYY-MM-DD）；尚未收款是空字串。 */
+  paidDateOf: (doc: T) => string;
+  withPaidDate: (doc: T, date: string) => T;
+  /** 付款期限（YYYY-MM-DD）；算不出來時回傳空字串。 */
+  dueDateOf: (doc: T) => string;
 }
 
 export interface DocumentAdapter<T> {
@@ -57,6 +71,8 @@ export interface DocumentAdapter<T> {
   prepareDuplicate: (doc: T) => T;
   /** 匯出前需要提醒的敏感內容；沒有時回傳空字串。 */
   sensitiveNotice: (docs: T[]) => string;
+  /** 收款追蹤；只有需要追蹤收款的文件（請款單）才設定。 */
+  payment?: PaymentTracking<T>;
 }
 
 export class StoreError extends Error {}
@@ -301,6 +317,26 @@ export function duplicateDocument<T>(
   return { ...adapter.prepareDuplicate(structuredClone(doc)), id: createId(), sent: false };
 }
 
+export function todayString(): string {
+  const now = new Date();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+/** 收款狀態：已收款優先；送出後過了付款期限算逾期。today 是 YYYY-MM-DD，預設今天。 */
+export function paymentStatusOf<T>(
+  adapter: DocumentAdapter<T>,
+  doc: StoredDocument<T>,
+  today = todayString(),
+): PaymentStatus {
+  const tracking = adapter.payment;
+  if (!tracking) return '';
+  if (tracking.paidDateOf(doc)) return 'paid';
+  if (!doc.sent) return '';
+  const due = tracking.dueDateOf(doc);
+  return due && today > due ? 'overdue' : 'pending';
+}
+
 export function summarizeDocument<T>(
   adapter: DocumentAdapter<T>,
   doc: StoredDocument<T>,
@@ -311,6 +347,7 @@ export function summarizeDocument<T>(
     sent: doc.sent,
     counterparty: adapter.counterpartyOf(doc).trim(),
     amount: adapter.amountOf?.(doc) ?? '',
+    payment: paymentStatusOf(adapter, doc),
   };
 }
 

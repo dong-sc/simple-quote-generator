@@ -456,8 +456,18 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
-.cw-list-status.is-sent {
+.cw-list-status.is-sent,
+.cw-list-status.is-paid {
   color: var(--ok);
+}
+
+.cw-list-status.is-pending {
+  color: var(--warn-ink);
+}
+
+.cw-list-status.is-overdue {
+  color: var(--bad);
+  font-weight: 700;
 }
 
 .cw-list-name {
@@ -532,6 +542,61 @@ a {
 
 .cw-editor-note {
   flex-basis: 100%;
+}
+
+/* 收款切換：圓點在已收款時變成實心打勾，逾期時轉紅 */
+.cw-paid {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition:
+    color 200ms ease,
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+
+.cw-paid-mark {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  transition:
+    background-color 200ms ease,
+    transform 200ms ease;
+}
+
+.cw-paid-mark::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 0.5px;
+  width: 3px;
+  height: 6px;
+  border: solid var(--surface);
+  border-width: 0 1.5px 1.5px 0;
+  opacity: 0;
+  transform: rotate(45deg);
+  transition: opacity 200ms ease;
+}
+
+.cw-paid.is-overdue {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+.cw-paid.is-paid {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+.cw-paid.is-paid .cw-paid-mark {
+  background: currentColor;
+  transform: scale(1.1);
+}
+
+.cw-paid.is-paid .cw-paid-mark::after {
+  opacity: 1;
 }
 
 /* 按住確認（刪除）：底色由左往右填滿後才執行 */

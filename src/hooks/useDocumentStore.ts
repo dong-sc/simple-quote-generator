@@ -12,7 +12,9 @@ import {
   mergeStores,
   parseBackupText,
   sortDocuments,
+  paymentStatusOf,
   summarizeDocument,
+  todayString,
   type DocumentStore,
   type LoadStatus,
   type StoredDocument,
@@ -176,6 +178,26 @@ export function useDocumentStore() {
     }));
   }
 
+  /** 切換已收款：已送出（鎖定）的文件也能改，所以不走 updateDocument。 */
+  function togglePaid() {
+    const tracking = adapter.payment;
+    if (!active || !tracking) return;
+    const paid = Boolean(tracking.paidDateOf(active));
+    commit((current) => ({
+      ...current,
+      documents: current.documents.map((doc) =>
+        doc.id === active.id
+          ? ({
+              ...tracking.withPaidDate(doc, paid ? '' : todayString()),
+              id: doc.id,
+              sent: doc.sent,
+            } as ToolStoredDocument)
+          : doc,
+      ),
+    }));
+    showStatus(paid ? '已改回未收款。' : '已標記收款。');
+  }
+
   function exportBackup() {
     if (!store.documents.length) return;
     const notice = adapter.sensitiveNotice(store.documents);
@@ -271,6 +293,8 @@ export function useDocumentStore() {
     duplicateActive,
     deleteActive,
     toggleSent,
+    togglePaid,
+    paymentStatus: active ? paymentStatusOf(adapter, active) : ('' as const),
     exportBackup,
     importBackup,
     clearAll,

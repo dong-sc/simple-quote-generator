@@ -226,7 +226,7 @@ test('documents sort newest first and summarize for the list', () => {
   assert.deepEqual(sorted.map((d) => d.id), [b.id, c.id, a.id]);
   const summary = store.summarizeDocument(adapter, b);
   assert.deepEqual(summary, { id: b.id, date: '2026-12-02', sent: true, counterparty: '乙先生',
-    amount: 'NT$1,050' });
+    amount: 'NT$1,050', payment: '' });
   assert.equal(store.summarizeDocument(adapter, c).counterparty, '');
 });
 
