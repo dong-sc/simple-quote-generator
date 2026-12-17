@@ -12,7 +12,9 @@ import {
   mergeStores,
   parseBackupText,
   sortDocuments,
+  paymentStatusOf,
   summarizeDocument,
+  todayString,
   type DocumentStore,
   type LoadStatus,
   type StoredDocument,
@@ -147,10 +149,10 @@ export function useDocumentStore() {
     showStatus(`已複製成新${noun}，日期改為今天，編號已清空。`);
   }
 
-  function deleteActive() {
+  function deleteActive(confirmed = false) {
     if (!active) return;
     const message = `刪除「${documentLabel(active)}」這份${noun}？\n刪除後無法復原；需要留存請先匯出備份。`;
-    if (!window.confirm(message)) return;
+    if (!confirmed && !window.confirm(message)) return;
     commit((current) => {
       const documents = current.documents.filter((doc) => doc.id !== active.id);
       return {
@@ -174,6 +176,26 @@ export function useDocumentStore() {
         doc.id === active.id ? { ...doc, sent: !doc.sent } : doc,
       ),
     }));
+  }
+
+  /** 切換已收款：已送出（鎖定）的文件也能改，所以不走 updateDocument。 */
+  function togglePaid() {
+    const tracking = adapter.payment;
+    if (!active || !tracking) return;
+    const paid = Boolean(tracking.paidDateOf(active));
+    commit((current) => ({
+      ...current,
+      documents: current.documents.map((doc) =>
+        doc.id === active.id
+          ? ({
+              ...tracking.withPaidDate(doc, paid ? '' : todayString()),
+              id: doc.id,
+              sent: doc.sent,
+            } as ToolStoredDocument)
+          : doc,
+      ),
+    }));
+    showStatus(paid ? '已改回未收款。' : '已標記收款。');
   }
 
   function exportBackup() {
@@ -271,6 +293,8 @@ export function useDocumentStore() {
     duplicateActive,
     deleteActive,
     toggleSent,
+    togglePaid,
+    paymentStatus: active ? paymentStatusOf(adapter, active) : ('' as const),
     exportBackup,
     importBackup,
     clearAll,

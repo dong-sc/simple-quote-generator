@@ -456,8 +456,18 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
-.cw-list-status.is-sent {
+.cw-list-status.is-sent,
+.cw-list-status.is-paid {
   color: var(--ok);
+}
+
+.cw-list-status.is-pending {
+  color: var(--warn-ink);
+}
+
+.cw-list-status.is-overdue {
+  color: var(--bad);
+  font-weight: 700;
 }
 
 .cw-list-name {
@@ -532,6 +542,149 @@ a {
 
 .cw-editor-note {
   flex-basis: 100%;
+}
+
+/* 收款切換：圓點在已收款時變成實心打勾，逾期時轉紅 */
+.cw-paid {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition:
+    color 200ms ease,
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+
+.cw-paid-mark {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  transition:
+    background-color 200ms ease,
+    transform 200ms ease;
+}
+
+.cw-paid-mark::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 0.5px;
+  width: 3px;
+  height: 6px;
+  border: solid var(--surface);
+  border-width: 0 1.5px 1.5px 0;
+  opacity: 0;
+  transform: rotate(45deg);
+  transition: opacity 200ms ease;
+}
+
+.cw-paid.is-overdue {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+.cw-paid.is-paid {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+.cw-paid.is-paid .cw-paid-mark {
+  background: currentColor;
+  transform: scale(1.1);
+}
+
+.cw-paid.is-paid .cw-paid-mark::after {
+  opacity: 1;
+}
+
+/* 按住確認（刪除）：底色由左往右填滿後才執行 */
+.cw-hold {
+  position: relative;
+  overflow: hidden;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.cw-hold-fill {
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0.16;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 120ms ease-out;
+}
+
+.cw-hold.is-holding .cw-hold-fill {
+  transform: scaleX(1);
+  transition: transform 900ms linear;
+}
+
+.cw-hold-label {
+  position: relative;
+}
+
+/* 開始清單：第一份文件的三步進度 */
+.cw-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 14px 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  font-size: 13px;
+}
+
+.cw-start-ring {
+  flex: none;
+  transform: rotate(-90deg);
+}
+
+.cw-start-ring circle {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 3;
+}
+
+.cw-start-ring .cw-start-ring-fill {
+  stroke: var(--tool);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 400ms ease;
+}
+
+.cw-start-count {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cw-start-steps {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+}
+
+.cw-start-steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: color 200ms ease;
+}
+
+.cw-start-steps li.is-done {
+  color: var(--ok);
 }
 
 .cw-fieldset {
