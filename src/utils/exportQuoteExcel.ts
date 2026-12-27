@@ -1,19 +1,25 @@
 import { documentFileName } from './fileName';
-import type { QuoteData, Totals } from '../types/quote';
+import type { Currency, QuoteData, Totals } from '../types/quote';
 import { calculateItemSubtotal } from './calculation';
-import { clampNonNegative, formatCurrency } from './currency';
-import { addDays } from './date';
+import { clampNonNegative, excelCurrencyFormat } from './currency';
+import { addDays, getTodayString } from './date';
 import {
   formatQuoteItemCategory,
   formatQuoteItemName,
   getGroupedQuoteItems,
 } from './items';
 
-type CellValue = string | number;
+type MoneyCell = { t: 'n'; v: number; z: string };
+type CellValue = string | number | MoneyCell;
 type MergeRange = {
   s: { r: number; c: number };
   e: { r: number; c: number };
 };
+
+/** 金額存成數字再套幣別格式，在 Excel 裡才能加總；扣除項目是負數。 */
+function moneyCell(amount: number, currency: Currency, isUnitPrice = false): MoneyCell {
+  return { t: 'n', v: amount || 0, z: excelCurrencyFormat(amount, currency, isUnitPrice) };
+}
 
 function cleanText(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
@@ -110,7 +116,7 @@ export async function exportQuoteExcel(
     '有效至',
     validUntil,
     '匯出日期',
-    new Date().toISOString().slice(0, 10),
+    getTodayString(),
     '',
     '',
   ]);
@@ -153,8 +159,8 @@ export async function exportQuoteExcel(
       cleanText(item.description),
       clampNonNegative(item.quantity),
       cleanText(item.unit),
-      formatCurrency(item.unitPrice, data.currency),
-      formatCurrency(calculateItemSubtotal(item), data.currency),
+      moneyCell(clampNonNegative(item.unitPrice), data.currency, true),
+      moneyCell(calculateItemSubtotal(item, data.currency), data.currency),
       '',
     ]),
   );
@@ -162,9 +168,9 @@ export async function exportQuoteExcel(
   pushSectionTitle(rows, merges, '金額摘要');
   rows.push(
     ['', '', '', '', '欄位', '', '金額 / 內容', '', ''],
-    ['', '', '', '', '服務費小計', '', formatCurrency(totals.serviceSubtotal, data.currency), '', ''],
+    ['', '', '', '', '服務費小計', '', moneyCell(totals.serviceSubtotal, data.currency), '', ''],
     ...(data.discountEnabled ? [
-      ['', '', '', '', '折扣', '', formatCurrency(totals.discountAmount, data.currency), '', ''],
+      ['', '', '', '', '折扣', '', moneyCell(-totals.discountAmount, data.currency), '', ''],
       [
         '',
         '',
@@ -172,7 +178,7 @@ export async function exportQuoteExcel(
         '',
         '折扣後金額',
         '',
-        formatCurrency(
+        moneyCell(
           Math.max(0, totals.serviceSubtotal - totals.discountAmount),
           data.currency,
         ),
@@ -181,8 +187,8 @@ export async function exportQuoteExcel(
       ],
     ] : []),
     ['', '', '', '', '稅率', '', `${taxRate}%`, '', ''],
-    ['', '', '', '', '稅額', '', formatCurrency(totals.taxAmount, data.currency), '', ''],
-    ['', '', '', '', '本次報價小計', '', formatCurrency(totals.quoteSubtotal, data.currency), '', ''],
+    ['', '', '', '', '稅額', '', moneyCell(totals.taxAmount, data.currency), '', ''],
+    ['', '', '', '', '本次報價小計', '', moneyCell(totals.quoteSubtotal, data.currency), '', ''],
     ['', '', '', '', '實報實銷狀態', '', reimbursableEnabled ? '啟用' : '未啟用', '', ''],
     ...(reimbursableEnabled
       ? [['', '', '', '', '實報實銷處理方式', '', reimbursableTreatment, '', '']]
@@ -196,14 +202,14 @@ export async function exportQuoteExcel(
             '',
             '實報實銷預估',
             '',
-            formatCurrency(totals.reimbursableEstimate, data.currency),
+            moneyCell(totals.reimbursableEstimate, data.currency),
             '',
             '',
           ],
         ]
       : []),
     ...(totals.estimatedTotal !== null
-      ? [['', '', '', '', '預估總額', '', formatCurrency(totals.estimatedTotal, data.currency), '', '']]
+      ? [['', '', '', '', '預估總額', '', moneyCell(totals.estimatedTotal, data.currency), '', '']]
       : []),
   );
 

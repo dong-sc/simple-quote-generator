@@ -2,7 +2,12 @@ import type { CSSProperties } from 'react';
 import type { QuoteData, Totals } from '../types/quote';
 import { PreviewScaler } from './PreviewScaler';
 import { calculateItemSubtotal } from '../utils/calculation';
-import { clampNonNegative, formatCurrency } from '../utils/currency';
+import {
+  clampNonNegative,
+  formatCurrency,
+  formatDeduction,
+  formatUnitPrice,
+} from '../utils/currency';
 import { addDays, rocDate } from '../utils/date';
 import {
   formatQuoteItemCategory,
@@ -169,8 +174,8 @@ export function QuotePreview({ data, totals }: QuotePreviewProps) {
                         <td>{item.description || '-'}</td>
                         <td className="doc-num">{item.quantity || 0}</td>
                         <td>{item.unit || '-'}</td>
-                        <td className="doc-num">{money(item.unitPrice || 0)}</td>
-                        <td className="doc-num">{money(calculateItemSubtotal(item))}</td>
+                        <td className="doc-num">{formatUnitPrice(item.unitPrice, data.currency)}</td>
+                        <td className="doc-num">{money(calculateItemSubtotal(item, data.currency))}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -181,7 +186,7 @@ export function QuotePreview({ data, totals }: QuotePreviewProps) {
             <dl className="doc-totals" aria-label="金額摘要">
               <TotalRow label="服務費小計" value={money(totals.serviceSubtotal)} />
               {data.discountEnabled ? (
-                <TotalRow label="折扣" value={money(totals.discountAmount)} />
+                <TotalRow label="折扣" value={formatDeduction(totals.discountAmount, data.currency)} />
               ) : null}
               {shouldIncludeReimbursableInTax ? (
                 <TotalRow label="實報實銷預估" value={money(totals.reimbursableEstimate)} />

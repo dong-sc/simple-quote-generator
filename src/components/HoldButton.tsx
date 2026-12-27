@@ -13,6 +13,8 @@ interface HoldButtonProps {
 }
 
 const HOLD_MS = 900;
+/** 點一下就放開時，提示「按住刪除」停留的時間 */
+const HINT_MS = 1800;
 
 // 按住確認：按住約一秒、底色填滿後才執行，取代確認視窗。鍵盤操作維持原本的確認流程。
 export function HoldButton({
@@ -23,7 +25,9 @@ export function HoldButton({
   onPress,
 }: HoldButtonProps) {
   const [holding, setHolding] = useState(false);
+  const [hint, setHint] = useState(false);
   const timer = useRef<number | undefined>(undefined);
+  const hintTimer = useRef<number | undefined>(undefined);
   const viaPointer = useRef(false);
 
   const cancel = () => {
@@ -32,7 +36,13 @@ export function HoldButton({
     setHolding(false);
   };
 
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(
+    () => () => {
+      window.clearTimeout(timer.current);
+      window.clearTimeout(hintTimer.current);
+    },
+    [],
+  );
 
   const start = (event: PointerEvent<HTMLButtonElement>) => {
     if (event.button !== 0) return;
@@ -53,18 +63,24 @@ export function HoldButton({
       onPointerUp={cancel}
       onPointerLeave={cancel}
       onPointerCancel={cancel}
+      onKeyDown={() => {
+        viaPointer.current = false;
+      }}
       onContextMenu={(event) => event.preventDefault()}
       onClick={() => {
-        // 滑鼠或觸控的點一下不執行（要按住）；鍵盤與輔助工具走確認流程。
+        // 滑鼠或觸控的點一下不執行，改提示要按住；鍵盤與輔助工具走確認流程。
         if (viaPointer.current) {
           viaPointer.current = false;
+          setHint(true);
+          window.clearTimeout(hintTimer.current);
+          hintTimer.current = window.setTimeout(() => setHint(false), HINT_MS);
           return;
         }
         onPress();
       }}
     >
       <span className="cw-hold-fill" aria-hidden="true" />
-      <span className="cw-hold-label">{holding ? holdingLabel : label}</span>
+      <span className="cw-hold-label">{holding || hint ? holdingLabel : label}</span>
     </button>
   );
 }

@@ -1,7 +1,7 @@
 import type { QuoteData, Totals } from '../types/quote';
 import { addDays, rocDate } from './date';
 import { calculateItemSubtotal } from './calculation';
-import { clampNonNegative, formatCurrency } from './currency';
+import { clampNonNegative, formatCurrency, formatDeduction, formatUnitPrice } from './currency';
 import {
   formatQuoteItemCategory,
   formatQuoteItemName,
@@ -28,11 +28,11 @@ export function generateQuotePlainText(data: QuoteData, totals: Totals): string 
     const description = item.description.trim()
       ? `，說明：${item.description.trim()}`
       : '';
-    const subtotal = formatCurrency(calculateItemSubtotal(item), data.currency);
+    const subtotal = formatCurrency(calculateItemSubtotal(item, data.currency), data.currency);
 
     return `${index + 1}. ${category}品項：${name}${description}，數量：${item.quantity || 0} ${
       item.unit || ''
-    }，單價：${formatCurrency(item.unitPrice || 0, data.currency)}，小計：${subtotal}`;
+    }，單價：${formatUnitPrice(item.unitPrice, data.currency)}，小計：${subtotal}`;
   });
 
   const reimbursableLines = data.reimbursableExpenses.enabled
@@ -86,14 +86,14 @@ export function generateQuotePlainText(data: QuoteData, totals: Totals): string 
     ...optionalLine('網站', data.clientWebsite),
     '',
     `報價日期：${rocDate(data.issueDate) || data.issueDate}`,
-    `有效期限：${data.validUntilDays} 天（至 ${rocDate(validUntil) || validUntil}）`,
+    `有效期限：${clampNonNegative(data.validUntilDays)} 天${validUntil ? `（至 ${rocDate(validUntil)}）` : ''}`,
     '',
     '報價項目',
     ...itemLines,
     '',
     `服務費小計：${formatCurrency(totals.serviceSubtotal, data.currency)}`,
     ...(data.discountEnabled
-      ? [`折扣：${formatCurrency(totals.discountAmount, data.currency)}`]
+      ? [`折扣：${formatDeduction(totals.discountAmount, data.currency)}`]
       : []),
     ...(data.reimbursableExpenses.enabled &&
     data.reimbursableExpenses.hasEstimate &&

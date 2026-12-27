@@ -1,5 +1,5 @@
 import type { QuoteData, Totals } from '../types/quote';
-import { clampNonNegative, formatCurrency } from '../utils/currency';
+import { clampNonNegative, formatCurrency, formatDeduction } from '../utils/currency';
 
 interface TotalsSummaryProps {
   data: QuoteData;
@@ -19,7 +19,15 @@ export function TotalsSummary({ data, totals }: TotalsSummaryProps) {
       {data.discountEnabled ? (
         <div>
           <span>折扣</span>
-          <strong>{formatCurrency(totals.discountAmount, data.currency)}</strong>
+          <strong>{formatDeduction(totals.discountAmount, data.currency)}</strong>
+        </div>
+      ) : null}
+      {data.reimbursableExpenses.enabled &&
+      data.reimbursableExpenses.hasEstimate &&
+      data.reimbursableExpenses.taxTreatment === 'included' ? (
+        <div>
+          <span>實報實銷預估</span>
+          <strong>{formatCurrency(totals.reimbursableEstimate, data.currency)}</strong>
         </div>
       ) : null}
       <div>

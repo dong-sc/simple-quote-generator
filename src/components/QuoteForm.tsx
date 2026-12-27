@@ -1,3 +1,4 @@
+import { NumberInput } from './NumberInput';
 import { ClientSection } from './ClientSection';
 import { IssuerSection } from './IssuerSection';
 import { QuoteItemsEditor } from './QuoteItemsEditor';
@@ -5,7 +6,6 @@ import { ReimbursableExpensesEditor } from './ReimbursableExpensesEditor';
 import { TermsEditor } from './TermsEditor';
 import { TotalsEditor } from './TotalsEditor';
 import type { Currency, QuoteData, Totals } from '../types/quote';
-import { parseNumberInput } from '../utils/currency';
 
 interface QuoteFormProps {
   data: QuoteData;
@@ -53,13 +53,10 @@ export function QuoteForm({ data, onChange, totals, disabled = false }: QuoteFor
             </label>
             <label>
               報價有效期限（天）
-              <input
-                type="number"
-                min="0"
+              <NumberInput
                 value={data.validUntilDays}
-                onChange={(event) =>
-                  update('validUntilDays', parseNumberInput(event.target.value))
-                }
+                integer
+                onValue={(value) => update('validUntilDays', value)}
               />
             </label>
             <label>

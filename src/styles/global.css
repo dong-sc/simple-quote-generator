@@ -876,6 +876,21 @@ a {
   min-width: 0;
 }
 
+/* 手機上品項很長，清單底下再放一顆新增按鈕，不用捲回上面。 */
+.items-add-more {
+  display: none;
+}
+
+.totals-hint {
+  margin: 10px 0 0;
+  color: var(--warn-ink);
+  font-size: 13px;
+}
+
+.upload-note.is-error {
+  color: var(--bad);
+}
+
 .span-two,
 .wide-field {
   grid-column: 1 / -1;
@@ -1395,6 +1410,7 @@ input[type='file'] {
 
 .doc-items thead th {
   padding-top: 0;
+  white-space: nowrap;
   border-bottom: 0.35mm solid var(--doc-ink);
   color: var(--doc-sub);
   font-size: 8.5pt;
@@ -1819,9 +1835,22 @@ input[type='file'] {
     display: none;
   }
 
-  .two-columns,
-  .item-grid {
+  .two-columns {
     grid-template-columns: 1fr;
+  }
+
+  .item-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .item-grid > .item-price-field {
+    grid-column: 1 / -1;
+  }
+
+  .items-add-more {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
   }
 
   .doc-sheet {

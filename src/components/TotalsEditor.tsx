@@ -1,6 +1,7 @@
+import { NumberInput } from './NumberInput';
 import { TotalsSummary } from './TotalsSummary';
+import { clampNonNegative } from '../utils/currency';
 import type { QuoteData, Totals } from '../types/quote';
-import { parseNumberInput } from '../utils/currency';
 
 interface TotalsEditorProps {
   data: QuoteData;
@@ -26,31 +27,24 @@ export function TotalsEditor({ data, onChange, totals }: TotalsEditorProps) {
         {data.discountEnabled ? (
           <label>
             折扣金額
-            <input
-              min="0"
-              type="number"
+            <NumberInput
               value={data.discountAmount}
-              onChange={(event) =>
-                onChange({
-                  ...data,
-                  discountAmount: parseNumberInput(event.target.value),
-                })
-              }
+              onValue={(value) => onChange({ ...data, discountAmount: value })}
             />
           </label>
         ) : null}
         <label>
           稅率（%）
-          <input
-            min="0"
-            type="number"
+          <NumberInput
             value={data.taxRate}
-            onChange={(event) =>
-              onChange({ ...data, taxRate: parseNumberInput(event.target.value) })
-            }
+            onValue={(value) => onChange({ ...data, taxRate: value })}
           />
         </label>
       </div>
+      {data.discountEnabled && totals.serviceSubtotal > 0 &&
+      clampNonNegative(data.discountAmount) > totals.serviceSubtotal ? (
+        <p className="totals-hint">折扣大於服務費小計，已用小計為上限計算。</p>
+      ) : null}
       <TotalsSummary data={data} totals={totals} />
     </section>
   );
