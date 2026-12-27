@@ -1,5 +1,6 @@
+import { NumberInput } from './NumberInput';
 import type { QuoteData, Totals } from '../types/quote';
-import { formatCurrency, parseNumberInput } from '../utils/currency';
+import { formatCurrency } from '../utils/currency';
 
 interface ReimbursableExpensesEditorProps {
   data: QuoteData;
@@ -78,15 +79,9 @@ export function ReimbursableExpensesEditor({
           {expenses.hasEstimate ? (
             <label>
               實報實銷預估金額
-              <input
-                min="0"
-                type="number"
+              <NumberInput
                 value={expenses.estimatedAmount}
-                onChange={(event) =>
-                  updateExpenses({
-                    estimatedAmount: parseNumberInput(event.target.value),
-                  })
-                }
+                onValue={(value) => updateExpenses({ estimatedAmount: value })}
               />
             </label>
           ) : null}

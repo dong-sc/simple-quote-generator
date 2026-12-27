@@ -17,6 +17,7 @@ export function addDays(dateString: string, days: unknown): string {
   }
 
   date.setDate(date.getDate() + safeDays);
+  if (Number.isNaN(date.getTime()) || date.getFullYear() > 9999) return '';
 
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');

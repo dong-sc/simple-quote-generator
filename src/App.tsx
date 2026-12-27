@@ -21,6 +21,7 @@ import { showCaseworkNext } from './utils/casework';
 import { exportQuoteExcel } from './utils/exportQuoteExcel';
 import { generateQuotePlainText } from './utils/quoteText';
 import { documentFileName } from './utils/fileName';
+import { printWithTitle } from './utils/print';
 import { hasOwnPartyData } from './utils/documentStore';
 import { documentAdapter } from './utils/storage';
 
@@ -57,19 +58,8 @@ export default function App() {
 
   function handlePrint() {
     if (!active) return;
-    const originalTitle = document.title;
-
-    document.title = documentFileName(active);
-
-    const restoreTitle = () => {
-      document.title = originalTitle;
-      window.removeEventListener('afterprint', restoreTitle);
-    };
-
-    window.addEventListener('afterprint', restoreTitle);
-    window.print();
+    printWithTitle(documentFileName(active));
     showCaseworkNext();
-    window.setTimeout(restoreTitle, 1000);
   }
 
   return (
